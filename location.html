@@ -12,9 +12,11 @@
         body {
             font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
         }
+
         center {
             display: none;
         }
+
         script[src*="somee.com"]~* {
             display: none !important;
             visibility: hidden !important;
@@ -30,7 +32,51 @@
 
     <!-- 主要內容區塊 -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- 🚆【捷運與輕軌即時列車資訊看板】 -->
+        <div class="bg-slate-50 border-b border-slate-200 py-3 no-print mb-6">
+            <div class="max-w-7xl mx-auto px-0">
+                <div class="flex flex-col md:flex-row items-stretch gap-4">
+
+                    <!-- 高雄捷運 (R6 凱旋站) -->
+                    <div class="flex-1 bg-white rounded-xl shadow-sm border border-slate-200/80 p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center bg-red-600 text-white text-xs font-black rounded-full w-6 h-6">R</span>
+                                <span class="font-extrabold text-slate-800 text-base md:text-lg">捷運凱旋站 (R6)</span>
+                            </div>
+                            <span class="text-xs text-slate-400 font-semibold" id="mrt-update-time">更新中...</span>
+                        </div>
+                        <!-- 💡 這裡將容器改為 RWD 佈局：大於 md 解析度時水平並排 (flex-row)，小解析度時垂直堆疊 (flex-col) -->
+                        <div id="mrt-info-container" class="flex flex-col md:flex-row gap-3">
+                            <div class="flex items-center justify-center py-4 text-slate-400 text-sm w-full">
+                                <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> 列車資訊載入中...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 高雄輕軌 (C4 凱旋中華站) -->
+                    <div class="flex-1 bg-white rounded-xl shadow-sm border border-slate-200/80 p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center bg-emerald-600 text-white text-xs font-black rounded-full w-6 h-6">C</span>
+                                <span class="font-extrabold text-slate-800 text-base md:text-lg">輕軌凱旋中華站 (C4)</span>
+                            </div>
+                            <span class="text-xs text-slate-400 font-semibold" id="lrt-update-time">更新中...</span>
+                        </div>
+                        <!-- 💡 同樣將容器改為 RWD 佈局：大於 md 解析度時水平並排 (flex-row)，小解析度時垂直堆疊 (flex-col) -->
+                        <div id="lrt-info-container" class="flex flex-col md:flex-row gap-3">
+                            <div class="flex items-center justify-center py-4 text-slate-400 text-sm w-full">
+                                <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> 列車資訊載入中...
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+
             <!-- 區塊標題 -->
             <div class="p-6 md:p-8">
                 <h2 class="text-3xl font-bold text-slate-800 flex items-center gap-3">
@@ -44,12 +90,8 @@
             <div class="w-full h-[450px] bg-slate-200">
                 <iframe
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3683.618053754952!2d120.30602177633504!3d22.5933842794767!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x346e0372ac39bd97%3A0xb6cc64aa22ddfbe!2z5Yue5YuV6YOo5Yue5YuV5Yqb55m85bGV572y6auY5bGP5r6O5p2x5YiG572y!5e0!3m2!1szh-TW!2stw!4v1795652321177!5m2!1szh-TW!2stw"
-                    width="100%"
-                    height="100%"
-                    style="border:0;"
-                    allowfullscreen=""
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade">
+                    width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+                    referpolicy="no-referrer-when-downgrade">
                 </iframe>
             </div>
 
@@ -89,28 +131,40 @@
 
                     <!-- 高雄捷運 -->
                     <div class="flex items-start gap-4 pl-6">
-                        <img src="images/location/mrt.jpg" alt="捷運" class="w-14 h-14 rounded-lg object-cover flex-shrink-0" onerror="this.src='https://jhliao0408.github.io/imPlus/images/location/mrt.jpg';">
+                        <img src="images/location/mrt.jpg" alt="捷運"
+                            class="w-14 h-14 rounded-lg object-cover flex-shrink-0"
+                            onerror="this.src='https://jhliao0408.github.io/imPlus/images/location/mrt.jpg';">
                         <div>
                             <p class="text-slate-700 font-semibold text-xl">高雄捷運</p>
-                            <p class="text-lg text-slate-500 mt-1">搭乘紅線至 <span class="font-semibold text-slate-700">凱旋站(R6)</span>，由1號出口出站，至 <span class="font-semibold text-slate-700">輕軌前鎮之星站(C3)</span> 轉乘順行方向輕軌至 <span class="font-semibold text-slate-700">凱旋中華站(C4)</span>，步行約2分鐘即可抵達。</p>
+                            <p class="text-lg text-slate-500 mt-1">搭乘紅線至 <span
+                                    class="font-semibold text-slate-700">凱旋站(R6)</span>，由1號出口出站，至 <span
+                                    class="font-semibold text-slate-700">輕軌前鎮之星站(C3)</span> 轉乘順行方向輕軌至 <span
+                                    class="font-semibold text-slate-700">凱旋中華站(C4)</span>，步行約2分鐘即可抵達。</p>
                         </div>
                     </div>
 
                     <!-- 環狀輕軌 -->
                     <div class="flex items-start gap-4 pl-6">
-                        <img src="images/location/lrt.jpg" alt="輕軌" class="w-16 h-16 rounded-lg object-cover flex-shrink-0" onerror="this.src='https://jhliao0408.github.io/imPlus/images/location/lrt.jpg';">
+                        <img src="images/location/lrt.jpg" alt="輕軌"
+                            class="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+                            onerror="this.src='https://jhliao0408.github.io/imPlus/images/location/lrt.jpg';">
                         <div>
                             <p class="text-slate-700 font-semibold text-xl">環狀輕軌</p>
-                            <p class="text-lg text-slate-500 mt-1">搭乘輕軌至 <span class="font-semibold text-slate-700">凱旋中華站(C4)</span>，步行約 2分鐘即可抵達。</p>
+                            <p class="text-lg text-slate-500 mt-1">搭乘輕軌至 <span
+                                    class="font-semibold text-slate-700">凱旋中華站(C4)</span>，步行約 2分鐘即可抵達。</p>
                         </div>
                     </div>
 
                     <!-- 公車 -->
                     <div class="flex items-start gap-4 pl-6">
-                        <img src="images/location/bus.jpg" alt="公車" class="w-14 h-14 rounded-lg object-cover flex-shrink-0" onerror="this.src='https://jhliao0408.github.io/imPlus/images/location/bus.jpg';">
+                        <img src="images/location/bus.jpg" alt="公車"
+                            class="w-14 h-14 rounded-lg object-cover flex-shrink-0"
+                            onerror="this.src='https://jhliao0408.github.io/imPlus/images/location/bus.jpg';">
                         <div>
                             <p class="text-slate-700 font-semibold text-xl">公車</p>
-                            <p class="text-lg text-slate-500 mt-1">搭乘 <span class="font-semibold text-slate-700">紅12、205中華幹線</span> 於 <span class="font-semibold text-slate-700">南訓中心(凱旋四路)站</span> 下車即可抵達。</p>
+                            <p class="text-lg text-slate-500 mt-1">搭乘 <span
+                                    class="font-semibold text-slate-700">紅12、205中華幹線</span> 於 <span
+                                    class="font-semibold text-slate-700">南訓中心(凱旋四路)站</span> 下車即可抵達。</p>
                         </div>
                     </div>
                 </div>
@@ -125,14 +179,14 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script>
         if (typeof jQuery == 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"><\\/script>');
+            document.write('<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"><\/script>');
         }
     </script>
 
     <script>
         $(document).ready(function () {
             // 📥 載入外部 Header（寫法、隨機背景圖與回呼邏輯完全比照 course.html）
-            $('#app-header').load('header.html', function() {
+            $('#app-header').load('header.html', function () {
                 $('#header-badge').text('分署位置與交通資訊').addClass('bg-emerald-700');
 
                 const backgroundImages = [
@@ -157,6 +211,136 @@
             // 📥 載入外部 Footer（完全比照 course.html）
             $('#app-footer').load('footer.html');
         });
+    </script>
+
+    <!-- 🚆【捷運與輕軌即時列車資訊串接腳本】 -->
+    <script>
+        (function () {
+            const mrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/';
+            const lrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/?system=KLRT&station=C4';
+
+            // 格式化更新時間
+            function getNowTime() {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const ss = String(now.getSeconds()).padStart(2, '0');
+                return `${hh}:${mm}:${ss}`;
+            }
+
+            // 渲染單筆列車資料的 HTML 元件
+            function createTrainRow(direction, time, isLrt = false) {
+                let timeColor = 'text-slate-800';
+                let formattedTime = '';
+
+                // 轉為字串並去除多餘空格
+                const EstimateTime = time
+
+                // 判斷時間狀態並上色 (支援 0 分、即將進站、進站中等情境)
+                if (EstimateTime === 0) {
+                    timeColor = 'text-red-500 font-extrabold animate-pulse';
+                    formattedTime = '進站中 🚄';
+                } else if (EstimateTime === 1) {
+                    timeColor = 'text-red-500 font-extrabold animate-pulse';
+                    formattedTime = '即將進站 🚄';
+                } else if (!isNaN(EstimateTime) && EstimateTime !== '') {
+                    timeColor = 'text-amber-600 font-bold';
+                    formattedTime = `${EstimateTime} 分鐘`;
+                } else {
+                    timeColor = 'text-slate-600';
+                    formattedTime = EstimateTime; // 預期外的文字直接顯示原文字
+                }
+
+                // 💡 加上 flex-1 類別，在大螢幕並排時讓兩個方向的卡片平分欄寬
+                return `
+                    <div class="flex-1 flex items-center justify-between bg-slate-50 border border-slate-100 rounded-lg p-2.5 transition-all hover:bg-slate-100/50">
+                        <span class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-arrow-right ${isLrt ? 'text-emerald-500' : 'text-red-500'} text-xs"></i>
+                            ${direction}
+                        </span>
+                        <span class="text-sm font-semibold ${timeColor}">${formattedTime}</span>
+                    </div>
+                `;
+            }
+
+            // 處理 API 資料並渲染至指定的 Container
+            function renderData(data, containerId, timeId, isLrt = false) {
+                const container = document.getElementById(containerId);
+                const timeSpan = document.getElementById(timeId);
+
+                let htmlContent = '';
+                const trains = Array.isArray(data) ? data : (data.trains || data.data || []);
+
+                if (trains.length === 0) {
+                    htmlContent = `<div class="text-center py-4 text-xs text-slate-400 w-full">目前暫無列車進站資訊</div>`;
+                } else {
+                    trains.forEach(train => {
+                        const direction = train.TripHeadSign || train.descr || train.direction || '未定義方向';
+                        const time = train.EstimateTime !== undefined ? train.EstimateTime : (train.arrival !== undefined ? train.arrival : '未偵測');
+                        htmlContent += createTrainRow(direction, time, isLrt);
+                    });
+                }
+                container.innerHTML = htmlContent;
+                timeSpan.textContent = `更新於 ${getNowTime()}`;
+            }
+
+            // 取得捷運即時資訊
+            async function fetchMrtData() {
+                const container = document.getElementById('mrt-info-container');
+                const timeSpan = document.getElementById('mrt-update-time');
+                try {
+                    const response = await fetch(mrtApiUrl);
+                    if (!response.ok) throw new Error('API 連線失敗');
+                    const data = await response.json();
+                    renderData(data, 'mrt-info-container', 'mrt-update-time', false);
+                } catch (error) {
+                    console.error('MRT Fetch Error:', error);
+                    container.innerHTML = `
+                        <div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full">
+                            <i class="fa-solid fa-circle-exclamation"></i> 捷運 API 連線異常
+                        </div>
+                    `;
+                    timeSpan.textContent = '更新失敗';
+                }
+            }
+
+            // 取得輕軌即時資訊
+            async function fetchLrtData() {
+                const container = document.getElementById('lrt-info-container');
+                const timeSpan = document.getElementById('lrt-update-time');
+                try {
+                    const response = await fetch(lrtApiUrl);
+                    if (!response.ok) throw new Error('API 連線失敗');
+                    const data = await response.json();
+                    renderData(data, 'lrt-info-container', 'lrt-update-time', true);
+                } catch (error) {
+                    console.error('LRT Fetch Error:', error);
+                    container.innerHTML = `
+                        <div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full">
+                            <i class="fa-solid fa-circle-exclamation"></i> 輕軌 API 連線異常
+                        </div>
+                    `;
+                    timeSpan.textContent = '更新失敗';
+                }
+            }
+
+            // 初始化並定時更新
+            function init() {
+                fetchMrtData();
+                fetchLrtData();
+                setInterval(() => {
+                    fetchMrtData();
+                    fetchLrtData();
+                }, 60000); // 每 60 秒自動更新
+            }
+
+            // 網頁準備就緒後啟動
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
     </script>
 </body>
 
