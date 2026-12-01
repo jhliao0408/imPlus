@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分署位置與交通資訊 - 智慧行動生活+</title>
+    <!-- 引入 Tailwind CSS 進行精美 UI 渲染 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+        center {
+            display: none;
+        }
+        script[src*="somee.com"]~* {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen pb-12">
+
+    <!-- 頂部導航與標題（與 course.html 一致：從外部 header.html 載入） -->
+    <header id="app-header" class="relative bg-slate-900 text-white shadow-xl mb-8 overflow-hidden no-print"></header>
+
+    <!-- 主要內容區塊 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <!-- 區塊標題 -->
+            <div class="p-6 md:p-8">
+                <h2 class="text-3xl font-bold text-slate-800 flex items-center gap-3">
+                    <i class="fa-solid fa-map-location-dot text-emerald-600"></i>
+                    <span class="text-2xl md:text-2xl lg:text-3xl">分署位置 & 交通資訊</span>
+                </h2>
+                <p class="mt-2 text-slate-500 text-lg">勞動部勞動力發展署高屏澎東分署（成功路旁 凱旋路上 夢時代後面）</p>
+            </div>
+
+            <!-- Google Map 嵌入地圖 -->
+            <div class="w-full h-[450px] bg-slate-200">
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3683.618053754952!2d120.30602177633504!3d22.5933842794767!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x346e0372ac39bd97%3A0xb6cc64aa22ddfbe!2z5Yue5YuV6YOo5Yue5YuV5Yqb55m85bGV572y6auY5bGP5r6O5p2x5YiG572y!5e0!3m2!1szh-TW!2stw!4v1795652321177!5m2!1szh-TW!2stw"
+                    width="100%"
+                    height="100%"
+                    style="border:0;"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+
+            <!-- 交通與聯絡詳細資訊 -->
+            <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12">
+                <!-- 左側：地址與服務資訊 -->
+                <div class="space-y-8">
+                    <div>
+                        <h3 class="font-bold text-slate-800 flex items-center gap-3 text-xl">
+                            <i class="fa-solid fa-location-dot w-6 text-center text-emerald-600"></i>地址
+                        </h3>
+                        <p class="text-slate-600 mt-2 pl-9 text-xl">80674 高雄市前鎮區凱旋四路105號 自辦訓練及學員輔導科</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-slate-800 flex items-center gap-3 text-xl">
+                            <i class="fa-solid fa-clock w-6 text-center text-emerald-600"></i>服務時間
+                        </h3>
+                        <p class="text-slate-600 mt-2 pl-9 text-xl">週一至週五 08:00 - 17:00</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-slate-800 flex items-center gap-3 text-xl">
+                            <i class="fa-solid fa-phone w-6 text-center text-emerald-600"></i>聯絡電話
+                        </h3>
+                        <p class="text-slate-600 mt-2 pl-9 text-xl">(07) 821-0171</p>
+                    </div>
+                </div>
+
+                <!-- 右側：大眾運輸搭乘指引 -->
+                <div class="space-y-8">
+                    <div>
+                        <h3 class="font-bold text-slate-800 flex items-center gap-3 text-xl">
+                            <i class="fa-solid fa-train-tram w-6 text-center text-emerald-600"></i>大眾運輸
+                        </h3>
+                    </div>
+
+                    <!-- 高雄捷運 -->
+                    <div class="flex items-start gap-4 pl-6">
+                        <img src="images/location/mrt.jpg" alt="捷運" class="w-14 h-14 rounded-lg object-cover flex-shrink-0" onerror="this.src='https://jhliao0408.github.io/imPlus/images/location/mrt.jpg';">
+                        <div>
+                            <p class="text-slate-700 font-semibold text-xl">高雄捷運</p>
+                            <p class="text-lg text-slate-500 mt-1">搭乘紅線至 <span class="font-semibold text-slate-700">凱旋站(R6)</span>，由1號出口出站，至 <span class="font-semibold text-slate-700">輕軌前鎮之星站(C3)</span> 轉乘順行方向輕軌至 <span class="font-semibold text-slate-700">凱旋中華站(C4)</span>，步行約2分鐘即可抵達。</p>
+                        </div>
+                    </div>
+
+                    <!-- 環狀輕軌 -->
+                    <div class="flex items-start gap-4 pl-6">
+                        <img src="images/location/lrt.jpg" alt="輕軌" class="w-16 h-16 rounded-lg object-cover flex-shrink-0" onerror="this.src='https://jhliao0408.github.io/imPlus/images/location/lrt.jpg';">
+                        <div>
+                            <p class="text-slate-700 font-semibold text-xl">環狀輕軌</p>
+                            <p class="text-lg text-slate-500 mt-1">搭乘輕軌至 <span class="font-semibold text-slate-700">凱旋中華站(C4)</span>，步行約 2分鐘即可抵達。</p>
+                        </div>
+                    </div>
+
+                    <!-- 公車 -->
+                    <div class="flex items-start gap-4 pl-6">
+                        <img src="images/location/bus.jpg" alt="公車" class="w-14 h-14 rounded-lg object-cover flex-shrink-0" onerror="this.src='https://jhliao0408.github.io/imPlus/images/location/bus.jpg';">
+                        <div>
+                            <p class="text-slate-700 font-semibold text-xl">公車</p>
+                            <p class="text-lg text-slate-500 mt-1">搭乘 <span class="font-semibold text-slate-700">紅12、205中華幹線</span> 於 <span class="font-semibold text-slate-700">南訓中心(凱旋四路)站</span> 下車即可抵達。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 頁尾（與 course.html 一致：從外部 footer.html 載入） -->
+    <footer id="app-footer" class="text-center text-slate-400 text-sm mt-12 mb-6 no-print"></footer>
+
+    <!-- jQuery 引用與載入腳本（與 course.html 完全相同） -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        if (typeof jQuery == 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"><\\/script>');
+        }
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            // 📥 載入外部 Header（寫法、隨機背景圖與回呼邏輯完全比照 course.html）
+            $('#app-header').load('header.html', function() {
+                $('#header-badge').text('分署位置與交通資訊').addClass('bg-emerald-700');
+
+                const backgroundImages = [
+                    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
+                    "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
+                    "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80",
+                    "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=2000&q=80",
+                    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=2000&q=80"
+                ];
+                const randomImgUrl = backgroundImages[Math.floor(Math.random() * backgroundImages.length)];
+                const headerBgImg = document.getElementById('random-header-bg');
+
+                if (headerBgImg) {
+                    headerBgImg.src = randomImgUrl;
+                    headerBgImg.onload = function () {
+                        headerBgImg.classList.remove('opacity-0');
+                        headerBgImg.classList.add('opacity-100');
+                    };
+                }
+            });
+
+            // 📥 載入外部 Footer（完全比照 course.html）
+            $('#app-footer').load('footer.html');
+        });
+    </script>
+</body>
+
+</html>

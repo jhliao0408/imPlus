@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧行動生活+ | 詳細課表查詢</title>
+    <!-- 引入 Tailwind CSS 進行精美 UI 渲染 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+
+        /* 自訂隱藏 Radio 綠色漸層選取樣式 */
+        .month-radio:checked+label {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25), 0 2px 4px -1px rgba(5, 150, 105, 0.15);
+            transform: translateY(-1px);
+        }
+
+        /* 雷達擴散動畫：用於非 C501 教室標示 */
+        @keyframes ping-slow {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            70%,
+            100% {
+                transform: scale(2.2);
+                opacity: 0;
+            }
+        }
+
+        .ping-radar {
+            animation: ping-slow 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        center{
+            display: none;
+        }
+        script[src*="somee.com"]~* {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen pb-12">
+
+    <!-- 頂部導航與標題（從外部 header.html 載入） -->
+    <header id="app-header" class="relative bg-slate-900 text-white shadow-xl mb-8 overflow-hidden no-print"></header>
+
+    <main class="max-w-7xl mx-auto px-4">
+        <!-- 月份單選按鈕區 -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-filter text-emerald-600"></i>
+                    <span>選擇查詢月份</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 items-center">
+                    <!-- 115年組 -->
+                    <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <span class="text-xs font-bold text-slate-500 px-2 flex items-center">115年</span>
+
+                        <input type="radio" id="m-115-09" name="month-group" value="115/09" class="month-radio hidden">
+                        <label for="m-115-09"
+                            class="px-4 py-2 rounded-lg text-sm text-slate-600 cursor-pointer font-medium hover:bg-white/60 transition-all select-none">09月</label>
+
+                        <input type="radio" id="m-115-10" name="month-group" value="115/10" class="month-radio hidden" checked>
+                        <label for="m-115-10"
+                            class="px-4 py-2 rounded-lg text-sm text-slate-600 cursor-pointer font-medium hover:bg-white/60 transition-all select-none">10月</label>
+
+                        <input type="radio" id="m-115-11" name="month-group" value="115/11" class="month-radio hidden">
+                        <label for="m-115-11"
+                            class="px-4 py-2 rounded-lg text-sm text-slate-600 cursor-pointer font-medium hover:bg-white/60 transition-all select-none">11月</label>
+
+                        <input type="radio" id="m-115-12" name="month-group" value="115/12" class="month-radio hidden">
+                        <label for="m-115-12"
+                            class="px-4 py-2 rounded-lg text-sm text-slate-600 cursor-pointer font-medium hover:bg-white/60 transition-all select-none">12月</label>
+                    </div>
+
+                    <!-- 分隔線 -->
+                    <div class="hidden md:block h-8 w-[1px] bg-slate-200 mx-2"></div>
+
+                    <!-- 116年組 -->
+                    <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <span class="text-xs font-bold text-slate-500 px-2 flex items-center">116年</span>
+
+                        <input type="radio" id="m-116-01" name="month-group" value="116/01" class="month-radio hidden">
+                        <label for="m-116-01"
+                            class="px-4 py-2 rounded-lg text-sm text-slate-600 cursor-pointer font-medium hover:bg-white/60 transition-all select-none">01月</label>
+
+                        <input type="radio" id="m-116-02" name="month-group" value="116/02" class="month-radio hidden">
+                        <label for="m-116-02"
+                            class="px-4 py-2 rounded-lg text-sm text-slate-600 cursor-pointer font-medium hover:bg-white/60 transition-all select-none">02月</label>
+
+                        <input type="radio" id="m-116-03" name="month-group" value="116/03" class="month-radio hidden">
+                        <label for="m-116-03"
+                            class="px-4 py-2 rounded-lg text-sm text-slate-600 cursor-pointer font-medium hover:bg-white/60 transition-all select-none">03月</label>
+                    </div>
+                </div>
+            </div>
+
+           
+        </div>
+
+        <!-- 主要佈局 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- 左邊：月曆區 -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-6">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-week text-emerald-600"></i>
+                        <span id="calendar-title">載入中...</span>
+                    </h2>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="flex items-center gap-1.5 text-slate-600">
+                            <span class="w-3 h-3 bg-emerald-50 border border-emerald-300 rounded"></span> C501教室
+                        </span>
+                        <span class="flex items-center gap-1.5 text-amber-700 font-semibold">
+                            <span class="w-3 h-3 bg-amber-50 border-2 border-amber-500 rounded relative">
+                                <span class="absolute -top-1 -right-1 w-2 h-2 bg-amber-500 rounded-full"></span>
+                            </span>
+                            跨教室/非C501
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 星期標頭 -->
+                <div class="grid grid-cols-7 gap-2 mb-2 text-center text-sm font-semibold text-slate-500">
+                    <div class="py-2 text-rose-500">日</div>
+                    <div class="py-2">一</div>
+                    <div class="py-2">二</div>
+                    <div class="py-2">三</div>
+                    <div class="py-2">四</div>
+                    <div class="py-2">五</div>
+                    <div class="py-2 text-rose-500">六</div>
+                </div>
+
+                <!-- 月曆日期格子容器 -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-2 min-h-[350px]">
+                    <div class="col-span-7 flex flex-col items-center justify-center text-slate-400 gap-2 py-16">
+                        <i class="fa-solid fa-spinner fa-spin text-3xl text-emerald-600"></i>
+                        <span class="text-sm font-medium">正在載入課表資料庫...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右邊：當日詳細課程 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
+                <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2 mb-6">
+                    <i class="fa-solid fa-circle-info text-teal-600"></i>
+                    <span>當日課表詳細節次</span>
+                </h2>
+
+                <div class="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-100">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">已選擇日期</div>
+                    <div id="selected-date-str" class="text-lg font-bold text-slate-800 mt-1">請選擇月曆中的日期</div>
+                </div>
+
+                <div id="day-schedule-list" class="space-y-4 flex-1 overflow-y-auto max-h-[450px]">
+                    <div class="text-center text-slate-400 py-12">
+                        <i class="fa-solid fa-arrow-pointer text-3xl mb-3 block text-slate-300"></i>
+                        請點擊左側有標記課程的日期來查看詳細課表
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 頁尾（從外部 footer.html 載入） -->
+    <footer id="app-footer" class="text-center text-slate-400 text-sm mt-12 mb-6 no-print"></footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        if (typeof jQuery == 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"><\\/script>');
+        }
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            // 📥 載入外部 Header
+            $('#app-header').load('header.html', function() {
+                $('#header-badge').text('詳細課表查詢').addClass('bg-red-700');
+
+                const backgroundImages = [
+                    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
+                    "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
+                    "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80",
+                    "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=2000&q=80",
+                    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=2000&q=80"
+                ];
+                const randomImgUrl = backgroundImages[Math.floor(Math.random() * backgroundImages.length)];
+                const headerBgImg = document.getElementById('random-header-bg');
+                
+                if (headerBgImg) {
+                    headerBgImg.src = randomImgUrl;
+                    headerBgImg.onload = function () {
+                        headerBgImg.classList.remove('opacity-0');
+                        headerBgImg.classList.add('opacity-100');
+                    };
+                }
+            });
+
+            // 📥 載入外部 Footer
+            $('#app-footer').load('footer.html');
+
+            // 讀取 schedule.json   
+            $.ajax({
+                url: 'https://jhliao0408.github.io/imPlus/jsons/schedule.json',
+                method: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    const courseDatabase = data;
+
+                    const monthMeta = {
+                        "115/09": { name: "115 年 09 月", days: 30, startWeekDay: 2 },
+                        "115/10": { name: "115 年 10 月", days: 31, startWeekDay: 4 },
+                        "115/11": { name: "115 年 11 月", days: 30, startWeekDay: 0 },
+                        "115/12": { name: "115 年 12 月", days: 31, startWeekDay: 2 },
+                        "116/01": { name: "116 年 01 月", days: 31, startWeekDay: 5 },
+                        "116/02": { name: "116 年 02 月", days: 28, startWeekDay: 1 },
+                        "116/03": { name: "116 年 03 月", days: 31, startWeekDay: 1 }
+                    };
+
+                    const calendarGrid = document.getElementById('calendar-grid');
+                    const calendarTitle = document.getElementById('calendar-title');
+                    const selectedDateStr = document.getElementById('selected-date-str');
+                    const dayScheduleList = document.getElementById('day-schedule-list');
+
+                    function renderCalendar(yearMonth) {
+                        const meta = monthMeta[yearMonth];
+                        calendarTitle.textContent = `${meta.name} 課表`;
+                        calendarGrid.innerHTML = '';
+
+                        for (let i = 0; i < meta.startWeekDay; i++) {
+                            const emptyDiv = document.createElement('div');
+                            emptyDiv.className = "bg-slate-100/50 rounded-xl";
+                            calendarGrid.appendChild(emptyDiv);
+                        }
+
+                        for (let day = 1; day <= meta.days; day++) {
+                            const dayStr = day < 10 ? '0' + day : '' + day;
+                            const fullDateKey = `${yearMonth}/${dayStr}`;
+                            const lessons = courseDatabase[fullDateKey];
+                            const hasCourse = !!lessons;
+                            const lessonCount = hasCourse ? lessons.length : 0;
+
+                            let hasNonC501 = false;
+                            if (hasCourse) {
+                                hasNonC501 = lessons.some(c => {
+                                    const room = String(c.room || '').trim().toUpperCase();
+                                    return room !== 'C501' && room !== '';
+                                });
+                            }
+
+                            const dayBtn = document.createElement('button');
+                            dayBtn.setAttribute('data-date', fullDateKey);
+
+                            let bgClass = '';
+                            if (hasCourse) {
+                                if (hasNonC501) {
+                                    bgClass = 'bg-amber-50/90 border-amber-400 hover:bg-amber-100 text-amber-900 font-semibold shadow-sm ring-1 ring-amber-300';
+                                } else {
+                                    bgClass = 'bg-emerald-50/90 border-emerald-300 text-emerald-900 hover:bg-emerald-100 font-semibold shadow-sm';
+                                }
+                            } else {
+                                bgClass = 'bg-white border-slate-100 text-slate-400 hover:bg-slate-50';
+                            }
+
+                            dayBtn.className = `p-2 lg:p-1 rounded md:rounded-md lg:rounded-lg flex flex-col justify-between items-center transition-all h-16 border relative ${bgClass}`;
+
+                            dayBtn.innerHTML = `
+                                <span class="text-xs sm:text-sm md:text-base lg:text-lg">${day}</span>
+                                ${hasCourse ? `<span class="text-xs sm:text-sm md:text-base lg:text-lg ${hasNonC501 ? 'bg-amber-600' : 'bg-emerald-600'} text-white px-1.5 py-0.2  rounded font-normal scale-90 block">${lessonCount}節</span>` : ''}
+                                ${hasNonC501 ? `
+                                    <span class="absolute top-1 right-1 flex h-2.5 w-2.5">
+                                        <span class="ping-radar absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-600"></span>
+                                    </span>
+                                ` : ''}
+                            `;
+
+                            dayBtn.addEventListener('click', () => {
+                                selectDate(fullDateKey);
+                            });
+
+                            calendarGrid.appendChild(dayBtn);
+                        }
+                    }
+
+                    function selectDate(dateKey) {
+                        showDayDetail(dateKey);
+
+                        document.querySelectorAll('#calendar-grid button').forEach(b => {
+                            b.classList.remove('ring-4', 'ring-emerald-400', 'ring-amber-400');
+                        });
+
+                        const targetBtn = document.querySelector(`#calendar-grid button[data-date="${dateKey}"]`);
+                        if (targetBtn) {
+                            const lessons = courseDatabase[dateKey];
+                            let hasNonC501 = false;
+                            if (lessons) {
+                                hasNonC501 = lessons.some(c => {
+                                    const room = String(c.room || '').trim().toUpperCase();
+                                    return room !== 'C501' && room !== '';
+                                });
+                            }
+                            targetBtn.classList.add('ring-4', hasNonC501 ? 'ring-amber-400' : 'ring-emerald-400');
+                        }
+                    }
+
+                    function showDayDetail(dateKey) {
+                        selectedDateStr.textContent = `${dateKey} (星期${getChineseWeekDay(dateKey)})`;
+                        const courses = courseDatabase[dateKey];
+
+                        if (!courses || courses.length === 0) {
+                            dayScheduleList.innerHTML = `
+                                <div class="text-center text-slate-400 py-12">
+                                    <i class="fa-solid fa-mug-hot text-3xl mb-3 block text-emerald-500"></i>
+                                    本日無安排職訓課程！
+                                </div>
+                            `;
+                            return;
+                        }
+
+                        dayScheduleList.innerHTML = courses.map((c, index) => {
+                            const roomName = String(c.room || '').trim();
+                            const isNonC501 = roomName.toUpperCase() !== 'C501' && roomName !== '';
+
+                            const rawTeacher = String(c.teacher || '未安排').trim();
+                            const cleanTeacher = rawTeacher.replace(/^\d+/, '');
+
+                            const cardBg = isNonC501 ? 'bg-amber-50/80 border-amber-300' : 'bg-emerald-50/40 border-emerald-100 hover:border-emerald-200';
+                            const badgeColor = isNonC501 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+                            const roomBadge = isNonC501
+                                ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-extrabold bg-amber-500 text-white animate-pulse"><i class="fa-solid fa-triangle-exclamation mr-1"></i> 跨教室: ${roomName}</span>`
+                                : `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-900">${roomName || '未指定'}</span>`;
+
+                            return `
+                                <div class="${cardBg} border rounded-xl p-4 transition-all hover:shadow-md relative overflow-hidden">
+                                    ${isNonC501 ? '<div class="absolute top-0 left-0 h-full w-1.5 bg-amber-500"></div>' : ''}
+                                    
+                                    <div class="flex justify-between items-center mb-2 pl-1">
+                                        <span class="text-xs font-semibold px-2.5 py-1 rounded ${badgeColor}">
+                                            第 ${index + 1} 節課
+                                        </span>
+                                        <span class="text-sm font-medium text-slate-500">
+                                            <i class="fa-regular fa-clock mr-1 text-slate-400"></i> ${c.time}
+                                        </span>
+                                    </div>
+                                    <h3 class="font-bold text-slate-800 text-base mb-2 pl-1">${c.name}</h3>
+                                    <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 pl-1">
+                                        <div><i class="fa-solid fa-chalkboard-user mr-1 text-emerald-600"></i> 講師：${cleanTeacher}</div>
+                                        <div class="flex items-center gap-1">
+                                            <i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i> 教室：${roomBadge}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+
+                    function getChineseWeekDay(dateKey) {
+                        const parts = dateKey.split('/');
+                        const christianYear = parseInt(parts[0]) + 1911;
+                        const date = new Date(`${christianYear}-${parts[1]}-${parts[2]}`);
+                        const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+                        return weekdays[date.getDay()];
+                    }
+
+                    document.querySelectorAll('input[name="month-group"]').forEach(radio => {
+                        radio.addEventListener('change', (e) => {
+                            renderCalendar(e.target.value);
+
+                            if (e.target.value === todayMonthKey) {
+                                selectDate(todayKey);
+                            } else {
+                                dayScheduleList.innerHTML = `
+                                    <div class="text-center text-slate-400 py-12">
+                                        <i class="fa-solid fa-arrow-pointer text-3xl mb-3 block text-slate-300"></i>
+                                        請點擊左側有標記課程的日期來查看詳細課表
+                                    </div>
+                                `;
+                                selectedDateStr.textContent = '請選擇月曆中的日期';
+                            }
+                        });
+                    });
+
+                    const now = new Date();
+                    const rocYear = now.getFullYear() - 1911;
+                    const curMonth = String(now.getMonth() + 1).padStart(2, '0');
+                    const curDay = String(now.getDate()).padStart(2, '0');
+                    const todayKey = `${rocYear}/${curMonth}/${curDay}`;
+                    const todayMonthKey = `${rocYear}/${curMonth}`;
+
+                    let initialMonth = "115/10";
+                    const targetRadio = document.querySelector(`input[name="month-group"][value="${todayMonthKey}"]`);
+                    if (targetRadio) {
+                        document.querySelectorAll('input[name="month-group"]').forEach(r => r.checked = false);
+                        targetRadio.checked = true;
+                        initialMonth = todayMonthKey;
+                    } else {
+                        const checkedRadio = document.querySelector('input[name="month-group"]:checked');
+                        if (checkedRadio) initialMonth = checkedRadio.value;
+                    }
+
+                    renderCalendar(initialMonth);
+                    selectDate(todayKey);
+                },
+                error: function (xhr, status, error) {
+                    console.error("無法載入 schedule.json", error);
+                    document.getElementById('calendar-grid').innerHTML = `
+                        <div class="col-span-7 flex flex-col items-center justify-center text-rose-500 gap-2 py-12">
+                            <i class="fa-solid fa-circle-exclamation text-3xl"></i>
+                            <span class="font-bold">載入課表失敗！</span>
+                        </div>
+                    `;
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
