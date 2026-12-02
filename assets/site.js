@@ -33,7 +33,7 @@
         "116/03": { name: "116 年 03 月", days: 31 }
     };
 
-    var PARTIAL_VERSION = '202612021090';
+    var PARTIAL_VERSION = '202612021130';
 
     function withVersion(path) {
         return path + '?v=' + PARTIAL_VERSION;
