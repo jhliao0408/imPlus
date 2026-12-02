@@ -252,7 +252,7 @@
                 formattedTime = '<1 分鐘';
             } else if (!isNaN(estimateTime) && estimateTime !== '') {
                 timeColor = 'text-amber-600 font-bold';
-                formattedTime = estimateTime + ' 分鐘';
+                formattedTime = estimateTime + ' 分鐘內';
             } else {
                 timeColor = 'text-slate-600';
                 formattedTime = estimateTime;
