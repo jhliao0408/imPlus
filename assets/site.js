@@ -164,7 +164,7 @@
     function loadSharedLayout($, options) {
         var header = $('#app-header');
         if (header.length) {
-            header.load('header.html', function () {
+            header.load('partials/header.html', function () {
                 var badge = $('#header-badge');
                 if (badge.length) {
                     if (options.badgeText) {
@@ -185,7 +185,7 @@
 
         var footer = $('#app-footer');
         if (footer.length) {
-            footer.load('footer.html');
+            footer.load('partials/footer.html');
         }
     }
 
@@ -756,6 +756,7 @@
 
         var mrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/';
         var lrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/?system=KLRT&station=C4';
+        var refreshTimer = null;
 
         function getNowTime() {
             var now = new Date();
@@ -797,6 +798,9 @@
         function renderData(data, containerId, timeId, isLrt) {
             var container = document.getElementById(containerId);
             var timeSpan = document.getElementById(timeId);
+            if (!container || !timeSpan) {
+                return;
+            }
             var htmlContent = '';
             var trains = Array.isArray(data) ? data : (data.trains || data.data || []);
 
@@ -817,6 +821,9 @@
         async function fetchMrtData() {
             var container = document.getElementById('mrt-info-container');
             var timeSpan = document.getElementById('mrt-update-time');
+            if (!container || !timeSpan) {
+                return;
+            }
             try {
                 var response = await fetch(mrtApiUrl);
                 if (!response.ok) {
@@ -834,6 +841,9 @@
         async function fetchLrtData() {
             var container = document.getElementById('lrt-info-container');
             var timeSpan = document.getElementById('lrt-update-time');
+            if (!container || !timeSpan) {
+                return;
+            }
             try {
                 var response = await fetch(lrtApiUrl);
                 if (!response.ok) {
@@ -848,12 +858,38 @@
             }
         }
 
-        fetchMrtData();
-        fetchLrtData();
-        setInterval(function () {
+        function startRealtimeBoard() {
             fetchMrtData();
             fetchLrtData();
-        }, 60000);
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+            }
+            refreshTimer = setInterval(function () {
+                fetchMrtData();
+                fetchLrtData();
+            }, 60000);
+        }
+
+        var boardContainer = $('#location-train-board-container');
+        if (!boardContainer.length) {
+            startRealtimeBoard();
+            return;
+        }
+
+        boardContainer.load('partials/location-train-board.html', function (response, status) {
+            if (status === 'error') {
+                boardContainer.html(
+                    '<div class="bg-slate-50 border-b border-slate-200 py-3">' +
+                    '<div class="flex items-center justify-center py-4 text-red-500 text-sm w-full">' +
+                    '<i class="fa-solid fa-circle-exclamation mr-2"></i> 看板載入失敗' +
+                    '</div>' +
+                    '</div>'
+                );
+                return;
+            }
+
+            startRealtimeBoard();
+        });
     }
 
     function initAdminPage() {

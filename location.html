@@ -13,65 +13,17 @@
 
 <body class="bg-slate-50 min-h-screen pb-12 page-location">
 
-    <!-- 頂部導航與標題（與 course.html 一致：從外部 header.html 載入） -->
+    <!-- 頂部導航與標題（與 course.html 一致：從 partials/header.html 載入） -->
     <header id="app-header" class="relative bg-slate-900 text-white shadow-xl mb-8 overflow-hidden no-print"></header>
 
     <!-- 主要內容區塊 -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
 
-        <!-- 🚆【捷運與輕軌即時列車資訊看板】 -->
-        <div class="bg-slate-50 border-b border-slate-200 py-3 no-print mb-6">
-            <!-- 區塊標題 -->
-            <div class="p-2 md:p-2">
-                <h2 class="text-3xl font-bold text-slate-800 flex items-center gap-3">
-                    🚄
-                    <span class="text-2xl md:text-2xl lg:text-3xl">捷運 & 輕軌即時到站資訊</span>
-                </h2>
-
-            </div>
-            <div class="max-w-7xl mx-auto px-0">
-
-                <div class="flex flex-col md:flex-row items-stretch gap-4">
-
-                    <!-- 高雄捷運 (R6 凱旋站) -->
-                    <div
-                        class="flex-1 bg-white rounded-xl shadow-sm border border-slate-200/80 p-4 flex flex-col justify-between">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
-                            <div class="flex items-center gap-2">
-                                <span
-                                    class="inline-flex items-center justify-center bg-red-600 text-white text-xs font-black rounded-full w-6 h-6">R</span>
-                                <span class="font-extrabold text-slate-800 text-base md:text-lg">捷運紅線凱旋站 (R6)</span>
-                            </div>
-                            <span class="text-xs text-slate-400 font-semibold" id="mrt-update-time">更新中...</span>
-                        </div>
-                        <!-- 💡 這裡將容器改為 RWD 佈局：大於 md 解析度時水平並排 (flex-row)，小解析度時垂直堆疊 (flex-col) -->
-                        <div id="mrt-info-container" class="flex flex-col md:flex-row gap-3">
-                            <div class="flex items-center justify-center py-4 text-slate-400 text-sm w-full">
-                                <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> 列車資訊載入中...
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 高雄輕軌 (C4 凱旋中華站) -->
-                    <div
-                        class="flex-1 bg-white rounded-xl shadow-sm border border-slate-200/80 p-4 flex flex-col justify-between">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-3">
-                            <div class="flex items-center gap-2">
-                                <span
-                                    class="inline-flex items-center justify-center bg-emerald-600 text-white text-xs font-black rounded-full w-6 h-6">C</span>
-                                <span class="font-extrabold text-slate-800 text-base md:text-lg">輕軌凱旋中華站 (C4)</span>
-                            </div>
-                            <span class="text-xs text-slate-400 font-semibold" id="lrt-update-time">更新中...</span>
-                        </div>
-                        <!-- 💡 同樣將容器改為 RWD 佈局：大於 md 解析度時水平並排 (flex-row)，小解析度時垂直堆疊 (flex-col) -->
-                        <div id="lrt-info-container" class="flex flex-col md:flex-row gap-3">
-                            <div class="flex items-center justify-center py-4 text-slate-400 text-sm w-full">
-                                <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> 列車資訊載入中...
-                            </div>
-                        </div>
-                    </div>
-
+        <div id="location-train-board-container" class="no-print mb-6">
+            <div class="bg-slate-50 border-b border-slate-200 py-3">
+                <div class="flex items-center justify-center py-4 text-slate-400 text-sm w-full">
+                    <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> 看板載入中...
                 </div>
             </div>
         </div>
@@ -173,7 +125,7 @@
         </div>
     </main>
 
-    <!-- 頁尾（與 course.html 一致：從外部 footer.html 載入） -->
+    <!-- 頁尾（與 course.html 一致：從 partials/footer.html 載入） -->
     <footer id="app-footer" class="text-center text-slate-400 text-sm mt-12 mb-6 no-print"></footer>
 
     <!-- jQuery 引用與載入腳本（與 course.html 完全相同） -->
