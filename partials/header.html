@@ -1,5 +1,5 @@
 <!-- 頂部導航列 (Navbar) - 整合 RWD 漢堡選單與等高對齊 -->
-<nav class="relative z-40 bg-[#e8ebf0] border-b border-slate-300/60 shadow-md no-print h-14 sm:h-16 md:h-20">
+<nav class="fixed w-full z-40 bg-[#e8ebf0] border-b border-slate-300/60 shadow-md no-print h-14 sm:h-16 md:h-20">
     <div class="max-w-7xl mx-auto px-2 h-full flex items-center justify-between">
 
         <!-- 左側：Logo 與 桌機版選單 (對齊左側，此處為全站唯一維護選單的地方) -->
@@ -92,7 +92,7 @@
     <!-- ⚡【行動裝置 RWD 固定高度且自帶內部捲軸面板】 -->
     <!-- 這裡不再手寫重複的 HTML，由下方自動同步腳本直接填入 -->
     <div id="mobile-menu-panel"
-        class="absolute top-full left-0 w-full bg-[#e8ebf0]/95 backdrop-blur-md border-b border-slate-300/80 shadow-lg md:hidden z-50 transition-all duration-400 ease-in-out max-h-0 overflow-y-auto">
+        class="w-full bg-[#e8ebf0]/95 backdrop-blur-md border-b border-slate-300/80 shadow-lg md:hidden z-50 overflow-hidden">
         <div id="mobile-menu-container" class="py-4 px-6 flex flex-col gap-4 pb-6"></div>
     </div>
 </nav>

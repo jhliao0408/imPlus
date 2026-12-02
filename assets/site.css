@@ -60,6 +60,36 @@ script[src*="somee.com"]~* {
     -webkit-overflow-scrolling: touch;
 }
 
+#mobile-menu-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 56px;
+    height: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+    z-index: 70;
+    transition: max-height 0.35s ease, height 0.35s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+#mobile-menu-panel.menu-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+}
+
+@media (min-width: 768px) {
+    #mobile-menu-panel {
+        display: none !important;
+    }
+}
+
 @media print {
     .page-month {
         background-color: white !important;

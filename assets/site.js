@@ -33,6 +33,12 @@
         "116/03": { name: "116 年 03 月", days: 31 }
     };
 
+    var PARTIAL_VERSION = '202612021060';
+
+    function withVersion(path) {
+        return path + '?v=' + PARTIAL_VERSION;
+    }
+
     function initHeaderNavigation() {
         var desktopNav = document.getElementById('desktop-nav-menu');
         var mobileContainer = document.getElementById('mobile-menu-container');
@@ -57,12 +63,12 @@
                 var titleText = title ? title.textContent.trim() : '';
 
                 html +=
-                    '<div class="border-b border-slate-300/30 pb-3 last:border-b-0">' +
-                    '<div class="flex items-center gap-2 text-slate-800 font-bold text-base mb-2">' +
+                    '<div class="border-b border-slate-300/30 pb-2.5 sm:pb-3 last:border-b-0">' +
+                    '<div class="flex items-center gap-1.5 sm:gap-2 text-slate-800 font-bold text-sm sm:text-base mb-1.5 sm:mb-2">' +
                     '<i class="' + iconClass + '"></i>' +
                     '<span>' + titleText + '</span>' +
                     '</div>' +
-                    '<div class="pl-6 flex flex-col gap-2">';
+                    '<div class="pl-4 sm:pl-6 flex flex-col gap-1.5 sm:gap-2">';
 
                 Array.from(dropdown.children).forEach(function (child) {
                     if (child.tagName === 'A') {
@@ -74,7 +80,7 @@
                         var text = span ? span.textContent.trim() : child.textContent.trim();
 
                         html +=
-                            '<a ' + target + ' href="' + href + '" class="flex items-center gap-2 text-sm text-slate-700 hover:text-emerald-600 font-semibold py-1.5 transition-colors">' +
+                            '<a ' + target + ' href="' + href + '" class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-slate-700 hover:text-emerald-600 font-semibold py-1 sm:py-1.5 transition-colors">' +
                             '<i class="' + iClass + '"></i>' +
                             '<span>' + text + '</span>' +
                             '</a>';
@@ -85,7 +91,7 @@
                         var text2 = span2 ? span2.textContent.trim() : child.textContent.trim();
 
                         html +=
-                            '<span class="flex items-center gap-2 text-sm text-slate-500 font-semibold py-1.5 cursor-not-allowed">' +
+                            '<span class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-slate-500 font-semibold py-1 sm:py-1.5 cursor-not-allowed">' +
                             '<i class="' + iClass2 + '"></i>' +
                             '<span>' + text2 + '</span>' +
                             '</span>';
@@ -110,22 +116,53 @@
             return;
         }
         mobilePanel.dataset.menuInit = '1';
+        var navElement = document.querySelector('#app-header nav') || document.querySelector('nav');
 
         var isOpen = false;
+
+        function getMenuLayout() {
+            var navRect = navElement ? navElement.getBoundingClientRect() : { bottom: 56 };
+            var topPx = Math.max(0, Math.floor(navRect.bottom));
+            var desiredHeight = Math.floor(window.innerHeight * 0.5);
+            var available = Math.max(220, window.innerHeight - topPx - 8);
+            return {
+                topPx: topPx,
+                openHeightPx: Math.min(Math.max(220, desiredHeight), available)
+            };
+        }
 
         function openMenu() {
             isOpen = true;
             menuIcon.classList.remove('fa-bars');
             menuIcon.classList.add('fa-xmark');
-            mobilePanel.style.maxHeight = '200px';
+            mobilePanel.classList.add('menu-open');
+            var layout = getMenuLayout();
+            mobilePanel.style.setProperty('position', 'fixed', 'important');
+            mobilePanel.style.setProperty('left', '0', 'important');
+            mobilePanel.style.setProperty('right', '0', 'important');
+            mobilePanel.style.setProperty('top', layout.topPx + 'px', 'important');
+            mobilePanel.style.setProperty('height', layout.openHeightPx + 'px', 'important');
+            mobilePanel.style.setProperty('max-height', layout.openHeightPx + 'px', 'important');
+            mobilePanel.style.setProperty('overflow-y', 'auto', 'important');
+            mobilePanel.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
+            mobilePanel.style.setProperty('touch-action', 'pan-y', 'important');
         }
 
         function closeMenu() {
             isOpen = false;
             menuIcon.classList.remove('fa-xmark');
             menuIcon.classList.add('fa-bars');
-            mobilePanel.style.maxHeight = '0px';
+            mobilePanel.classList.remove('menu-open');
+            mobilePanel.style.setProperty('height', '0', 'important');
+            mobilePanel.style.setProperty('max-height', '0', 'important');
+            mobilePanel.style.setProperty('overflow-y', 'hidden', 'important');
         }
+
+        window.addEventListener('resize', function () {
+            if (isOpen) {
+                openMenu();
+            }
+        });
 
         toggleBtn.addEventListener('click', function (e) {
             e.stopPropagation();
@@ -164,7 +201,7 @@
     function loadSharedLayout($, options) {
         var header = $('#app-header');
         if (header.length) {
-            header.load('partials/header.html', function () {
+            header.load(withVersion('partials/header.html'), function () {
                 var badge = $('#header-badge');
                 if (badge.length) {
                     if (options.badgeText) {
@@ -185,8 +222,146 @@
 
         var footer = $('#app-footer');
         if (footer.length) {
-            footer.load('partials/footer.html');
+            footer.load(withVersion('partials/footer.html'));
         }
+    }
+
+    function initTrainBoard($, containerSelector) {
+        var mrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/';
+        var lrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/?system=KLRT&station=C4';
+        var refreshTimer = null;
+
+        function getNowTime() {
+            var now = new Date();
+            var hh = String(now.getHours()).padStart(2, '0');
+            var mm = String(now.getMinutes()).padStart(2, '0');
+            var ss = String(now.getSeconds()).padStart(2, '0');
+            return hh + ':' + mm + ':' + ss;
+        }
+
+        function createTrainRow(direction, time, isLrt) {
+            var timeColor = 'text-slate-800';
+            var formattedTime = '';
+            var estimateTime = time;
+
+            if (estimateTime === 0) {
+                timeColor = 'text-green-700 font-extrabold animate-pulse';
+                formattedTime = '🚄進站中';
+            } else if (estimateTime === 1) {
+                timeColor = 'text-red-500 font-extrabold animate-pulse';
+                formattedTime = '<1分鐘';
+            } else if (!isNaN(estimateTime) && estimateTime !== '') {
+                timeColor = 'text-amber-600 font-bold';
+                formattedTime = estimateTime + ' 分鐘';
+            } else {
+                timeColor = 'text-slate-600';
+                formattedTime = estimateTime;
+            }
+
+            return '' +
+                '<div class="flex-1 flex items-center justify-between bg-slate-50 border border-slate-100 rounded-lg p-2.5 transition-all hover:bg-slate-100/50">' +
+                '<span class="text-sm font-bold text-slate-700 flex items-center gap-1.5">' +
+                '<i class="fa-solid fa-circle-arrow-right ' + (isLrt ? 'text-emerald-500' : 'text-red-500') + ' text-xs"></i>' +
+                direction +
+                '</span>' +
+                '<span class="text-sm font-semibold ' + timeColor + '">' + formattedTime + '</span>' +
+                '</div>';
+        }
+
+        function renderData(data, containerId, timeId, isLrt) {
+            var container = document.getElementById(containerId);
+            var timeSpan = document.getElementById(timeId);
+            if (!container || !timeSpan) {
+                return;
+            }
+            var htmlContent = '';
+            var trains = Array.isArray(data) ? data : (data.trains || data.data || []);
+
+            if (trains.length === 0) {
+                htmlContent = '<div class="text-center py-4 text-xs text-slate-400 w-full">目前暫無列車進站資訊</div>';
+            } else {
+                trains.forEach(function (train) {
+                    var direction = train.TripHeadSign || train.descr || train.direction || '未定義方向';
+                    var time = train.EstimateTime !== undefined ? train.EstimateTime : (train.arrival !== undefined ? train.arrival : '未有班次');
+                    htmlContent += createTrainRow(direction, time, isLrt);
+                });
+            }
+
+            container.innerHTML = htmlContent;
+            timeSpan.textContent = '更新於 ' + getNowTime();
+        }
+
+        async function fetchMrtData() {
+            var container = document.getElementById('mrt-info-container');
+            var timeSpan = document.getElementById('mrt-update-time');
+            if (!container || !timeSpan) {
+                return;
+            }
+            try {
+                var response = await fetch(mrtApiUrl);
+                if (!response.ok) {
+                    throw new Error('API 連線失敗');
+                }
+                var data = await response.json();
+                renderData(data, 'mrt-info-container', 'mrt-update-time', false);
+            } catch (error) {
+                console.error('MRT Fetch Error:', error);
+                container.innerHTML = '<div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full"><i class="fa-solid fa-circle-exclamation"></i> 捷運 API 連線異常</div>';
+                timeSpan.textContent = '更新失敗';
+            }
+        }
+
+        async function fetchLrtData() {
+            var container = document.getElementById('lrt-info-container');
+            var timeSpan = document.getElementById('lrt-update-time');
+            if (!container || !timeSpan) {
+                return;
+            }
+            try {
+                var response = await fetch(lrtApiUrl);
+                if (!response.ok) {
+                    throw new Error('API 連線失敗');
+                }
+                var data = await response.json();
+                renderData(data, 'lrt-info-container', 'lrt-update-time', true);
+            } catch (error) {
+                console.error('LRT Fetch Error:', error);
+                container.innerHTML = '<div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full"><i class="fa-solid fa-circle-exclamation"></i> 輕軌 API 連線異常</div>';
+                timeSpan.textContent = '更新失敗';
+            }
+        }
+
+        function startRealtimeBoard() {
+            fetchMrtData();
+            fetchLrtData();
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+            }
+            refreshTimer = setInterval(function () {
+                fetchMrtData();
+                fetchLrtData();
+            }, 60000);
+        }
+
+        var boardContainer = $(containerSelector);
+        if (!boardContainer.length) {
+            return;
+        }
+
+        boardContainer.load(withVersion('partials/location-train-board.html'), function (response, status) {
+            if (status === 'error') {
+                boardContainer.html(
+                    '<div class="bg-slate-50 border-b border-slate-200 py-3">' +
+                    '<div class="flex items-center justify-center py-4 text-red-500 text-sm w-full">' +
+                    '<i class="fa-solid fa-circle-exclamation mr-2"></i> 看板載入失敗' +
+                    '</div>' +
+                    '</div>'
+                );
+                return;
+            }
+
+            startRealtimeBoard();
+        });
     }
 
     function initIndexPage($) {
@@ -196,6 +371,7 @@
             badgeAddClass: 'bg-orange-600',
             backgroundImages: INDEX_BG_IMAGES
         });
+        initTrainBoard($, '#index-train-board-container');
 
         var weatherApiUrl = 'https://spring-feather-be71.jhliao0408.workers.dev/';
 
@@ -753,143 +929,7 @@
             badgeAddClass: 'bg-emerald-700',
             backgroundImages: HEADER_BG_IMAGES
         });
-
-        var mrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/';
-        var lrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/?system=KLRT&station=C4';
-        var refreshTimer = null;
-
-        function getNowTime() {
-            var now = new Date();
-            var hh = String(now.getHours()).padStart(2, '0');
-            var mm = String(now.getMinutes()).padStart(2, '0');
-            var ss = String(now.getSeconds()).padStart(2, '0');
-            return hh + ':' + mm + ':' + ss;
-        }
-
-        function createTrainRow(direction, time, isLrt) {
-            var timeColor = 'text-slate-800';
-            var formattedTime = '';
-            var estimateTime = time;
-
-            if (estimateTime === 0) {
-                timeColor = 'text-green-700 font-extrabold animate-pulse';
-                formattedTime = '🚄進站中';
-            } else if (estimateTime === 1) {
-                timeColor = 'text-red-500 font-extrabold animate-pulse';
-                formattedTime = '<1分鐘';
-            } else if (!isNaN(estimateTime) && estimateTime !== '') {
-                timeColor = 'text-amber-600 font-bold';
-                formattedTime = estimateTime + ' 分鐘';
-            } else {
-                timeColor = 'text-slate-600';
-                formattedTime = estimateTime;
-            }
-
-            return '' +
-                '<div class="flex-1 flex items-center justify-between bg-slate-50 border border-slate-100 rounded-lg p-2.5 transition-all hover:bg-slate-100/50">' +
-                '<span class="text-sm font-bold text-slate-700 flex items-center gap-1.5">' +
-                '<i class="fa-solid fa-circle-arrow-right ' + (isLrt ? 'text-emerald-500' : 'text-red-500') + ' text-xs"></i>' +
-                direction +
-                '</span>' +
-                '<span class="text-sm font-semibold ' + timeColor + '">' + formattedTime + '</span>' +
-                '</div>';
-        }
-
-        function renderData(data, containerId, timeId, isLrt) {
-            var container = document.getElementById(containerId);
-            var timeSpan = document.getElementById(timeId);
-            if (!container || !timeSpan) {
-                return;
-            }
-            var htmlContent = '';
-            var trains = Array.isArray(data) ? data : (data.trains || data.data || []);
-
-            if (trains.length === 0) {
-                htmlContent = '<div class="text-center py-4 text-xs text-slate-400 w-full">目前暫無列車進站資訊</div>';
-            } else {
-                trains.forEach(function (train) {
-                    var direction = train.TripHeadSign || train.descr || train.direction || '未定義方向';
-                    var time = train.EstimateTime !== undefined ? train.EstimateTime : (train.arrival !== undefined ? train.arrival : '未偵測');
-                    htmlContent += createTrainRow(direction, time, isLrt);
-                });
-            }
-
-            container.innerHTML = htmlContent;
-            timeSpan.textContent = '更新於 ' + getNowTime();
-        }
-
-        async function fetchMrtData() {
-            var container = document.getElementById('mrt-info-container');
-            var timeSpan = document.getElementById('mrt-update-time');
-            if (!container || !timeSpan) {
-                return;
-            }
-            try {
-                var response = await fetch(mrtApiUrl);
-                if (!response.ok) {
-                    throw new Error('API 連線失敗');
-                }
-                var data = await response.json();
-                renderData(data, 'mrt-info-container', 'mrt-update-time', false);
-            } catch (error) {
-                console.error('MRT Fetch Error:', error);
-                container.innerHTML = '<div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full"><i class="fa-solid fa-circle-exclamation"></i> 捷運 API 連線異常</div>';
-                timeSpan.textContent = '更新失敗';
-            }
-        }
-
-        async function fetchLrtData() {
-            var container = document.getElementById('lrt-info-container');
-            var timeSpan = document.getElementById('lrt-update-time');
-            if (!container || !timeSpan) {
-                return;
-            }
-            try {
-                var response = await fetch(lrtApiUrl);
-                if (!response.ok) {
-                    throw new Error('API 連線失敗');
-                }
-                var data = await response.json();
-                renderData(data, 'lrt-info-container', 'lrt-update-time', true);
-            } catch (error) {
-                console.error('LRT Fetch Error:', error);
-                container.innerHTML = '<div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full"><i class="fa-solid fa-circle-exclamation"></i> 輕軌 API 連線異常</div>';
-                timeSpan.textContent = '更新失敗';
-            }
-        }
-
-        function startRealtimeBoard() {
-            fetchMrtData();
-            fetchLrtData();
-            if (refreshTimer) {
-                clearInterval(refreshTimer);
-            }
-            refreshTimer = setInterval(function () {
-                fetchMrtData();
-                fetchLrtData();
-            }, 60000);
-        }
-
-        var boardContainer = $('#location-train-board-container');
-        if (!boardContainer.length) {
-            startRealtimeBoard();
-            return;
-        }
-
-        boardContainer.load('partials/location-train-board.html', function (response, status) {
-            if (status === 'error') {
-                boardContainer.html(
-                    '<div class="bg-slate-50 border-b border-slate-200 py-3">' +
-                    '<div class="flex items-center justify-center py-4 text-red-500 text-sm w-full">' +
-                    '<i class="fa-solid fa-circle-exclamation mr-2"></i> 看板載入失敗' +
-                    '</div>' +
-                    '</div>'
-                );
-                return;
-            }
-
-            startRealtimeBoard();
-        });
+        initTrainBoard($, '#location-train-board-container');
     }
 
     function initAdminPage() {
