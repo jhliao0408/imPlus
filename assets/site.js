@@ -1,0 +1,1016 @@
+(function () {
+    var HEADER_BG_IMAGES = [
+        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=2000&q=80"
+    ];
+
+    var INDEX_BG_IMAGES = [
+        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80"
+    ];
+
+    var COURSE_MONTH_META = {
+        "115/09": { name: "115 年 09 月", days: 30, startWeekDay: 2 },
+        "115/10": { name: "115 年 10 月", days: 31, startWeekDay: 4 },
+        "115/11": { name: "115 年 11 月", days: 30, startWeekDay: 0 },
+        "115/12": { name: "115 年 12 月", days: 31, startWeekDay: 2 },
+        "116/01": { name: "116 年 01 月", days: 31, startWeekDay: 5 },
+        "116/02": { name: "116 年 02 月", days: 28, startWeekDay: 1 },
+        "116/03": { name: "116 年 03 月", days: 31, startWeekDay: 1 }
+    };
+
+    var MONTH_TABLE_META = {
+        "115/09": { name: "115 年 09 月", days: 30 },
+        "115/10": { name: "115 年 10 月", days: 31 },
+        "115/11": { name: "115 年 11 月", days: 30 },
+        "115/12": { name: "115 年 12 月", days: 31 },
+        "116/01": { name: "116 年 01 月", days: 31 },
+        "116/02": { name: "116 年 02 月", days: 28 },
+        "116/03": { name: "116 年 03 月", days: 31 }
+    };
+
+    function initHeaderNavigation() {
+        var desktopNav = document.getElementById('desktop-nav-menu');
+        var mobileContainer = document.getElementById('mobile-menu-container');
+        if (desktopNav && mobileContainer) {
+            var html = '<div class="relative group py-2">' +
+                '<a href="index.html" class="flex items-center gap-2 text-slate-800 hover:text-emerald-600 font-extrabold text-base sm:text-lg md:text-xl transition-colors focus:outline-none">' +
+                '<i class="fa-solid fa-house text-emerald-600 transition-colors"></i>' +
+                '<span>回首頁</span>' +
+                '</a>' +
+                '</div>';
+
+            desktopNav.querySelectorAll('.group').forEach(function (group) {
+                var btn = group.querySelector('button');
+                var dropdown = group.querySelector('.group-hover\\:block, [class*="group-hover:block"]');
+                if (!btn || !dropdown) {
+                    return;
+                }
+
+                var icon = btn.querySelector('i:first-child');
+                var title = btn.querySelector('span');
+                var iconClass = icon ? icon.className.replace('text-slate-800', 'text-emerald-600') : 'fa-solid fa-folder text-emerald-600';
+                var titleText = title ? title.textContent.trim() : '';
+
+                html +=
+                    '<div class="border-b border-slate-300/30 pb-3 last:border-b-0">' +
+                    '<div class="flex items-center gap-2 text-slate-800 font-bold text-base mb-2">' +
+                    '<i class="' + iconClass + '"></i>' +
+                    '<span>' + titleText + '</span>' +
+                    '</div>' +
+                    '<div class="pl-6 flex flex-col gap-2">';
+
+                Array.from(dropdown.children).forEach(function (child) {
+                    if (child.tagName === 'A') {
+                        var href = child.getAttribute('href') || '#';
+                        var target = child.getAttribute('target') ? 'target="' + child.getAttribute('target') + '"' : '';
+                        var i = child.querySelector('i');
+                        var span = child.querySelector('span');
+                        var iClass = i ? i.className : 'fa-solid fa-angle-right text-emerald-600';
+                        var text = span ? span.textContent.trim() : child.textContent.trim();
+
+                        html +=
+                            '<a ' + target + ' href="' + href + '" class="flex items-center gap-2 text-sm text-slate-700 hover:text-emerald-600 font-semibold py-1.5 transition-colors">' +
+                            '<i class="' + iClass + '"></i>' +
+                            '<span>' + text + '</span>' +
+                            '</a>';
+                    } else if (child.tagName === 'SPAN') {
+                        var i2 = child.querySelector('i');
+                        var span2 = child.querySelector('span');
+                        var iClass2 = i2 ? i2.className : 'fa-solid fa-angle-right text-slate-400';
+                        var text2 = span2 ? span2.textContent.trim() : child.textContent.trim();
+
+                        html +=
+                            '<span class="flex items-center gap-2 text-sm text-slate-500 font-semibold py-1.5 cursor-not-allowed">' +
+                            '<i class="' + iClass2 + '"></i>' +
+                            '<span>' + text2 + '</span>' +
+                            '</span>';
+                    }
+                });
+
+                html += '</div></div>';
+            });
+
+            mobileContainer.innerHTML = html;
+        }
+
+        var toggleBtn = document.getElementById('menu-toggle-btn');
+        var mobilePanel = document.getElementById('mobile-menu-panel');
+        var menuIcon = document.getElementById('menu-icon');
+
+        if (!toggleBtn || !mobilePanel || !menuIcon) {
+            return;
+        }
+
+        if (mobilePanel.dataset.menuInit === '1') {
+            return;
+        }
+        mobilePanel.dataset.menuInit = '1';
+
+        var isOpen = false;
+
+        function openMenu() {
+            isOpen = true;
+            menuIcon.classList.remove('fa-bars');
+            menuIcon.classList.add('fa-xmark');
+            mobilePanel.style.maxHeight = '200px';
+        }
+
+        function closeMenu() {
+            isOpen = false;
+            menuIcon.classList.remove('fa-xmark');
+            menuIcon.classList.add('fa-bars');
+            mobilePanel.style.maxHeight = '0px';
+        }
+
+        toggleBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (!isOpen) {
+                openMenu();
+            } else {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener('click', function () {
+            if (isOpen) {
+                closeMenu();
+            }
+        });
+
+        mobilePanel.addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+    }
+
+    function applyRandomHeaderBackground(images) {
+        var headerBgImg = document.getElementById('random-header-bg');
+        if (!headerBgImg || !images || !images.length) {
+            return;
+        }
+
+        var randomImgUrl = images[Math.floor(Math.random() * images.length)];
+        headerBgImg.src = randomImgUrl;
+        headerBgImg.onload = function () {
+            headerBgImg.classList.remove('opacity-0');
+            headerBgImg.classList.add('opacity-100');
+        };
+    }
+
+    function loadSharedLayout($, options) {
+        var header = $('#app-header');
+        if (header.length) {
+            header.load('header.html', function () {
+                var badge = $('#header-badge');
+                if (badge.length) {
+                    if (options.badgeText) {
+                        badge.text(options.badgeText);
+                    }
+                    if (options.badgeRemoveClasses) {
+                        badge.removeClass(options.badgeRemoveClasses);
+                    }
+                    if (options.badgeAddClass) {
+                        badge.addClass(options.badgeAddClass);
+                    }
+                }
+
+                applyRandomHeaderBackground(options.backgroundImages || HEADER_BG_IMAGES);
+                initHeaderNavigation();
+            });
+        }
+
+        var footer = $('#app-footer');
+        if (footer.length) {
+            footer.load('footer.html');
+        }
+    }
+
+    function initIndexPage($) {
+        loadSharedLayout($, {
+            badgeText: '智慧行動生活+',
+            badgeRemoveClasses: 'bg-emerald-700 bg-slate-700',
+            badgeAddClass: 'bg-orange-600',
+            backgroundImages: INDEX_BG_IMAGES
+        });
+
+        var weatherApiUrl = 'https://spring-feather-be71.jhliao0408.workers.dev/';
+
+        function getWeatherTheme(weatherText) {
+            if (!weatherText) {
+                return { icon: '<i class="fa-solid fa-cloud text-slate-400"></i>', bgClass: 'bg-white' };
+            }
+
+            if (weatherText.includes('晴')) {
+                return {
+                    icon: '<i class="fa-solid fa-sun text-amber-500 animate-spin-slow"></i>',
+                    bgClass: 'bg-gradient-to-br from-amber-500/10 to-orange-500/20 border-amber-200/50'
+                };
+            } else if (weatherText.includes('多雲')) {
+                return {
+                    icon: '<i class="fa-solid fa-cloud-sun text-sky-500"></i>',
+                    bgClass: 'bg-gradient-to-br from-sky-500/10 to-indigo-500/20 border-sky-200/50'
+                };
+            } else if (weatherText.includes('陰')) {
+                return {
+                    icon: '<i class="fa-solid fa-cloud text-slate-500"></i>',
+                    bgClass: 'bg-gradient-to-br from-slate-500/10 to-slate-600/20 border-slate-300/50'
+                };
+            } else if (weatherText.includes('雨')) {
+                return {
+                    icon: '<i class="fa-solid fa-cloud-showers-heavy text-blue-500"></i>',
+                    bgClass: 'bg-gradient-to-br from-blue-500/10 to-indigo-600/20 border-blue-200/50'
+                };
+            }
+
+            return {
+                icon: '<i class="fa-solid fa-cloud-sun text-emerald-500"></i>',
+                bgClass: 'bg-gradient-to-br from-emerald-500/10 to-teal-500/20 border-emerald-200/50'
+            };
+        }
+
+        function formatObsTime(dateTimeStr) {
+            try {
+                var date = new Date(dateTimeStr);
+                var yyyy = date.getFullYear();
+                var mm = String(date.getMonth() + 1).padStart(2, '0');
+                var dd = String(date.getDate()).padStart(2, '0');
+                var hh = String(date.getHours()).padStart(2, '0');
+                var min = String(date.getMinutes()).padStart(2, '0');
+                return yyyy + '-' + mm + '-' + dd + ' ' + hh + ':' + min;
+            } catch (e) {
+                return dateTimeStr;
+            }
+        }
+
+        function showWeatherError() {
+            $('#weather-loading').html(
+                '<div class="text-red-500 font-semibold flex items-center gap-2">' +
+                '<i class="fa-solid fa-triangle-exclamation text-2xl animate-bounce"></i>' +
+                '氣象 API 連線異常，請稍後再試' +
+                '</div>'
+            );
+        }
+
+        function fetchWeatherData() {
+            $.ajax({
+                url: weatherApiUrl,
+                method: 'GET',
+                dataType: 'json',
+                success: function (response) {
+                    if (response.success === "true" || response.success === true) {
+                        var station = response.records.Station[0];
+                        var countyName = station.GeoInfo.CountyName;
+                        var townName = station.GeoInfo.TownName;
+                        var weatherText = station.WeatherElement.Weather;
+                        var currentTemp = parseFloat(station.WeatherElement.AirTemperature).toFixed(1);
+                        var highTemp = parseFloat(station.WeatherElement.DailyExtreme.DailyHigh.TemperatureInfo.AirTemperature).toFixed(1);
+                        var lowTemp = parseFloat(station.WeatherElement.DailyExtreme.DailyLow.TemperatureInfo.AirTemperature).toFixed(1);
+                        var obsTimeFormatted = formatObsTime(station.ObsTime.DateTime);
+                        var theme = getWeatherTheme(weatherText);
+
+                        $('#display-location').text(countyName + townName + ' - 即時氣象');
+                        $('#info-temp').text(currentTemp);
+                        $('#info-weather-text').text(weatherText);
+                        $('#info-high').text(highTemp + '°C');
+                        $('#info-low').text(lowTemp + '°C');
+                        $('#weather-update-time').html('<i class="fa-solid fa-clock mr-1 text-slate-400"></i>更新時間：' + obsTimeFormatted);
+                        $('#info-icon').html(theme.icon);
+                        $('#weather-bg-icon').html(theme.icon);
+                        $('#card-weather').removeClass('border-slate-200/80').addClass(theme.bgClass);
+                        $('#weather-loading').addClass('hidden');
+                        $('#weather-content').removeClass('hidden');
+                    } else {
+                        showWeatherError();
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('氣象資料讀取錯誤:', error);
+                    showWeatherError();
+                }
+            });
+        }
+
+        function updateCurrentCourse() {
+            $.getJSON('https://jhliao0408.github.io/imPlus/jsons/schedule.json', function (schedule) {
+                var now = new Date();
+                var rocYear = now.getFullYear() - 1911;
+                var month = String(now.getMonth() + 1).padStart(2, '0');
+                var date = String(now.getDate()).padStart(2, '0');
+                var todayKey = rocYear + '/' + month + '/' + date;
+                var currentHourStr = String(now.getHours()).padStart(2, '0');
+                var currentMinStr = String(now.getMinutes()).padStart(2, '0');
+                $('#current-time-display').html('<i class="fa-solid fa-clock mr-1 text-orange-400"></i>目前時間：' + todayKey + ' ' + currentHourStr + ':' + currentMinStr);
+
+                var currentTimeVal = now.getHours() * 60 + now.getMinutes();
+                var todayCourses = schedule[todayKey];
+                var activeCourse = null;
+                var nextCourse = null;
+
+                if (todayCourses && todayCourses.length > 0) {
+                    for (var i = 0; i < todayCourses.length; i++) {
+                        var course = todayCourses[i];
+                        var times = course.time.split('~');
+                        var startParts = times[0].split(':');
+                        var endParts = times[1].split(':');
+                        var startTimeVal = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
+                        var endTimeVal = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
+
+                        if (currentTimeVal >= startTimeVal && currentTimeVal < endTimeVal) {
+                            activeCourse = course;
+                            break;
+                        } else if (startTimeVal > currentTimeVal) {
+                            if (!nextCourse || startTimeVal < nextCourse.startVal) {
+                                nextCourse = {
+                                    time: course.time,
+                                    name: course.name,
+                                    room: course.room,
+                                    teacher: course.teacher,
+                                    startVal: startTimeVal
+                                };
+                            }
+                        }
+                    }
+                }
+
+                var cardBody = $('#current-course-body');
+
+                if (activeCourse) {
+                    cardBody.html(
+                        '<div class="flex flex-col md:flex-row md:items-center justify-between gap-6">' +
+                        '<div class="flex items-center gap-5">' +
+                        '<div class="w-16 h-16 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-3xl shadow-md shadow-orange-100 shrink-0 animate-pulse">' +
+                        '<i class="fa-solid fa-school"></i>' +
+                        '</div>' +
+                        '<div>' +
+                        '<div class="flex items-center gap-2">' +
+                        '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-600 animate-pulse">進行中</span>' +
+                        '<span class="text-sm text-slate-500 font-semibold"><i class="fa-solid fa-clock mr-1"></i>' + activeCourse.time + '</span>' +
+                        '</div>' +
+                        '<h3 class="text-xl md:text-2xl font-black text-slate-800 mt-1">' + activeCourse.name + '</h3>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="flex flex-wrap gap-3 md:gap-6 border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-8 shrink-0">' +
+                        '<div class="flex items-center gap-2">' +
+                        '<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500">' +
+                        '<i class="fa-solid fa-chalkboard-user text-orange-400"></i>' +
+                        '</div>' +
+                        '<div>' +
+                        '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">講師</p>' +
+                        '<p class="text-slate-700 font-black mt-0.5">' + activeCourse.teacher + '</p>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-2">' +
+                        '<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500">' +
+                        '<i class="fa-solid fa-map-pin text-orange-400"></i>' +
+                        '</div>' +
+                        '<div>' +
+                        '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">上課教室</p>' +
+                        '<p class="text-orange-600 font-black mt-0.5">' + activeCourse.room + '</p>' +
+                        '</div>' +
+                        '</div>' +
+                        '</div>' +
+                        '</div>'
+                    );
+                } else if (nextCourse) {
+                    cardBody.html(
+                        '<div class="flex flex-col md:flex-row md:items-center justify-between gap-6 py-2">' +
+                        '<div class="flex items-center gap-5">' +
+                        '<div class="w-16 h-16 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-3xl shadow-md shadow-amber-100 shrink-0">' +
+                        '<i class="fa-solid fa-mug-hot"></i>' +
+                        '</div>' +
+                        '<div>' +
+                        '<div class="flex items-center gap-2">' +
+                        '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-600">下堂預告</span>' +
+                        '<span class="text-sm text-slate-500 font-semibold"><i class="fa-solid fa-clock mr-1"></i>' + nextCourse.time + '</span>' +
+                        '</div>' +
+                        '<h3 class="text-xl md:text-2xl font-black text-slate-800 mt-1">' + nextCourse.name + '</h3>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="flex flex-wrap gap-3 md:gap-6 border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-8 shrink-0">' +
+                        '<div class="flex items-center gap-2">' +
+                        '<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500">' +
+                        '<i class="fa-solid fa-person-chalkboard"></i>' +
+                        '</div>' +
+                        '<div>' +
+                        '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">Instructor</p>' +
+                        '<p class="text-slate-700 font-black mt-0.5">' + nextCourse.teacher + '</p>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-2">' +
+                        '<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500">' +
+                        '<i class="fa-solid fa-map-pin"></i>' +
+                        '</div>' +
+                        '<div>' +
+                        '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">Classroom</p>' +
+                        '<p class="text-slate-700 font-black mt-0.5">' + nextCourse.room + '</p>' +
+                        '</div>' +
+                        '</div>' +
+                        '</div>' +
+                        '</div>'
+                    );
+                } else {
+                    cardBody.html(
+                        '<div class="flex flex-col sm:flex-row items-center justify-between gap-4 py-4 text-center sm:text-left">' +
+                        '<div class="flex flex-col sm:flex-row items-center gap-4">' +
+                        '<div class="w-14 h-14 rounded-2xl bg-slate-100 border border-slate-200/50 flex items-center justify-center text-slate-400 text-2xl">' +
+                        '<i class="fa-solid fa-calendar-xmark"></i>' +
+                        '</div>' +
+                        '<div>' +
+                        '<h3 class="text-lg font-bold text-slate-700">目前非上課時間</h3>' +
+                        '<p class="text-slate-400 text-sm mt-0.5">今天已無後續課程，好好休息吧！</p>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="text-xs text-orange-500 font-semibold bg-orange-50 px-4 py-2 rounded-full border border-orange-200/50">' +
+                        '今日日期：' + todayKey +
+                        '</div>' +
+                        '</div>'
+                    );
+                }
+            }).fail(function () {
+                $('#current-course-body').html(
+                    '<div class="text-red-500 font-semibold flex items-center justify-center gap-2 py-4">' +
+                    '<i class="fa-solid fa-triangle-exclamation text-2xl animate-bounce"></i>' +
+                    '課表資料載入失敗，請確認 schedule.json 檔案是否存在' +
+                    '</div>'
+                );
+            });
+        }
+
+        fetchWeatherData();
+        updateCurrentCourse();
+        setInterval(updateCurrentCourse, 60000);
+    }
+
+    function initCoursePage($) {
+        loadSharedLayout($, {
+            badgeText: '詳細課表查詢',
+            badgeAddClass: 'bg-red-700',
+            backgroundImages: HEADER_BG_IMAGES
+        });
+
+        $.ajax({
+            url: 'https://jhliao0408.github.io/imPlus/jsons/schedule.json',
+            method: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                var courseDatabase = data;
+                var monthMeta = COURSE_MONTH_META;
+
+                var calendarGrid = document.getElementById('calendar-grid');
+                var calendarTitle = document.getElementById('calendar-title');
+                var selectedDateStr = document.getElementById('selected-date-str');
+                var dayScheduleList = document.getElementById('day-schedule-list');
+
+                function getChineseWeekDay(dateKey) {
+                    var parts = dateKey.split('/');
+                    var christianYear = parseInt(parts[0], 10) + 1911;
+                    var date = new Date(christianYear + '-' + parts[1] + '-' + parts[2]);
+                    var weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+                    return weekdays[date.getDay()];
+                }
+
+                function showDayDetail(dateKey) {
+                    selectedDateStr.textContent = dateKey + ' (星期' + getChineseWeekDay(dateKey) + ')';
+                    var courses = courseDatabase[dateKey];
+
+                    if (!courses || courses.length === 0) {
+                        dayScheduleList.innerHTML = '<div class="text-center text-slate-400 py-12"><i class="fa-solid fa-mug-hot text-3xl mb-3 block text-emerald-500"></i>本日無安排職訓課程！</div>';
+                        return;
+                    }
+
+                    dayScheduleList.innerHTML = courses.map(function (c, index) {
+                        var roomName = String(c.room || '').trim();
+                        var isNonC501 = roomName.toUpperCase() !== 'C501' && roomName !== '';
+                        var rawTeacher = String(c.teacher || '未安排').trim();
+                        var cleanTeacher = rawTeacher.replace(/^\d+/, '');
+                        var cardBg = isNonC501 ? 'bg-amber-50/80 border-amber-300' : 'bg-emerald-50/40 border-emerald-100 hover:border-emerald-200';
+                        var badgeColor = isNonC501 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+                        var roomBadge = isNonC501
+                            ? '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-extrabold bg-amber-500 text-white animate-pulse"><i class="fa-solid fa-triangle-exclamation mr-1"></i> 跨教室: ' + roomName + '</span>'
+                            : '<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-900">' + (roomName || '未指定') + '</span>';
+
+                        return '' +
+                            '<div class="' + cardBg + ' border rounded-xl p-4 transition-all hover:shadow-md relative overflow-hidden">' +
+                            (isNonC501 ? '<div class="absolute top-0 left-0 h-full w-1.5 bg-amber-500"></div>' : '') +
+                            '<div class="flex justify-between items-center mb-2 pl-1">' +
+                            '<span class="text-xs font-semibold px-2.5 py-1 rounded ' + badgeColor + '">第 ' + (index + 1) + ' 節課</span>' +
+                            '<span class="text-sm font-medium text-slate-500"><i class="fa-regular fa-clock mr-1 text-slate-400"></i> ' + c.time + '</span>' +
+                            '</div>' +
+                            '<h3 class="font-bold text-slate-800 text-base mb-2 pl-1">' + c.name + '</h3>' +
+                            '<div class="grid grid-cols-2 gap-2 text-xs text-slate-600 pl-1">' +
+                            '<div><i class="fa-solid fa-chalkboard-user mr-1 text-emerald-600"></i> 講師：' + cleanTeacher + '</div>' +
+                            '<div class="flex items-center gap-1"><i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i> 教室：' + roomBadge + '</div>' +
+                            '</div>' +
+                            '</div>';
+                    }).join('');
+                }
+
+                function selectDate(dateKey) {
+                    showDayDetail(dateKey);
+                    document.querySelectorAll('#calendar-grid button').forEach(function (b) {
+                        b.classList.remove('ring-4', 'ring-emerald-400', 'ring-amber-400');
+                    });
+
+                    var targetBtn = document.querySelector('#calendar-grid button[data-date="' + dateKey + '"]');
+                    if (!targetBtn) {
+                        return;
+                    }
+
+                    var lessons = courseDatabase[dateKey];
+                    var hasNonC501 = false;
+                    if (lessons) {
+                        hasNonC501 = lessons.some(function (c) {
+                            var room = String(c.room || '').trim().toUpperCase();
+                            return room !== 'C501' && room !== '';
+                        });
+                    }
+                    targetBtn.classList.add('ring-4', hasNonC501 ? 'ring-amber-400' : 'ring-emerald-400');
+                }
+
+                function renderCalendar(yearMonth) {
+                    var meta = monthMeta[yearMonth];
+                    calendarTitle.textContent = meta.name + ' 課表';
+                    calendarGrid.innerHTML = '';
+
+                    for (var i = 0; i < meta.startWeekDay; i++) {
+                        var emptyDiv = document.createElement('div');
+                        emptyDiv.className = "bg-slate-100/50 rounded-xl";
+                        calendarGrid.appendChild(emptyDiv);
+                    }
+
+                    for (var day = 1; day <= meta.days; day++) {
+                        var dayStr = day < 10 ? '0' + day : String(day);
+                        var fullDateKey = yearMonth + '/' + dayStr;
+                        var lessons = courseDatabase[fullDateKey];
+                        var hasCourse = !!lessons;
+                        var lessonCount = hasCourse ? lessons.length : 0;
+                        var hasNonC501 = false;
+
+                        if (hasCourse) {
+                            hasNonC501 = lessons.some(function (c) {
+                                var room = String(c.room || '').trim().toUpperCase();
+                                return room !== 'C501' && room !== '';
+                            });
+                        }
+
+                        var dayBtn = document.createElement('button');
+                        dayBtn.setAttribute('data-date', fullDateKey);
+
+                        var bgClass = '';
+                        if (hasCourse) {
+                            if (hasNonC501) {
+                                bgClass = 'bg-amber-50/90 border-amber-400 hover:bg-amber-100 text-amber-900 font-semibold shadow-sm ring-1 ring-amber-300';
+                            } else {
+                                bgClass = 'bg-emerald-50/90 border-emerald-300 text-emerald-900 hover:bg-emerald-100 font-semibold shadow-sm';
+                            }
+                        } else {
+                            bgClass = 'bg-white border-slate-100 text-slate-400 hover:bg-slate-50';
+                        }
+
+                        dayBtn.className = 'p-2 lg:p-1 rounded md:rounded-md lg:rounded-lg flex flex-col justify-between items-center transition-all h-16 border relative ' + bgClass;
+                        dayBtn.innerHTML =
+                            '<span class="text-xs sm:text-sm md:text-base lg:text-lg">' + day + '</span>' +
+                            (hasCourse ? '<span class="text-xs sm:text-sm md:text-base lg:text-lg ' + (hasNonC501 ? 'bg-amber-600' : 'bg-emerald-600') + ' text-white px-1.5 py-0.2  rounded font-normal scale-90 block">' + lessonCount + '節</span>' : '') +
+                            (hasNonC501
+                                ? '<span class="absolute top-1 right-1 flex h-2.5 w-2.5"><span class="ping-radar absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-600"></span></span>'
+                                : '');
+
+                        dayBtn.addEventListener('click', function (e) {
+                            selectDate(e.currentTarget.getAttribute('data-date'));
+                        });
+                        calendarGrid.appendChild(dayBtn);
+                    }
+                }
+
+                document.querySelectorAll('input[name="month-group"]').forEach(function (radio) {
+                    radio.addEventListener('change', function (e) {
+                        renderCalendar(e.target.value);
+                        if (e.target.value === todayMonthKey) {
+                            selectDate(todayKey);
+                        } else {
+                            dayScheduleList.innerHTML = '<div class="text-center text-slate-400 py-12"><i class="fa-solid fa-arrow-pointer text-3xl mb-3 block text-slate-300"></i>請點擊左側有標記課程的日期來查看詳細課表</div>';
+                            selectedDateStr.textContent = '請選擇月曆中的日期';
+                        }
+                    });
+                });
+
+                var now = new Date();
+                var rocYear = now.getFullYear() - 1911;
+                var curMonth = String(now.getMonth() + 1).padStart(2, '0');
+                var curDay = String(now.getDate()).padStart(2, '0');
+                var todayKey = rocYear + '/' + curMonth + '/' + curDay;
+                var todayMonthKey = rocYear + '/' + curMonth;
+                var initialMonth = "115/10";
+                var targetRadio = document.querySelector('input[name="month-group"][value="' + todayMonthKey + '"]');
+
+                if (targetRadio) {
+                    document.querySelectorAll('input[name="month-group"]').forEach(function (r) {
+                        r.checked = false;
+                    });
+                    targetRadio.checked = true;
+                    initialMonth = todayMonthKey;
+                } else {
+                    var checkedRadio = document.querySelector('input[name="month-group"]:checked');
+                    if (checkedRadio) {
+                        initialMonth = checkedRadio.value;
+                    }
+                }
+
+                renderCalendar(initialMonth);
+                selectDate(todayKey);
+            },
+            error: function (xhr, status, error) {
+                console.error("無法載入 schedule.json", error);
+                document.getElementById('calendar-grid').innerHTML = '<div class="col-span-7 flex flex-col items-center justify-center text-rose-500 gap-2 py-12"><i class="fa-solid fa-circle-exclamation text-3xl"></i><span class="font-bold">載入課表失敗！</span></div>';
+            }
+        });
+    }
+
+    function initMonthPage($) {
+        loadSharedLayout($, {
+            badgeText: '整月課表一覽',
+            badgeAddClass: 'bg-red-700',
+            backgroundImages: HEADER_BG_IMAGES
+        });
+
+        $.ajax({
+            url: 'https://jhliao0408.github.io/imPlus/jsons/schedule.json',
+            method: 'GET',
+            dataType: 'json',
+            success: function (data) {
+                var courseDatabase = data;
+                var monthMeta = MONTH_TABLE_META;
+
+                var rowsContainer = document.getElementById('schedule-rows');
+                var monthLabel = document.getElementById('target-month-label');
+                var noDataAlert = document.getElementById('no-data-alert');
+
+                function getChineseWeekDay(dateKey) {
+                    var parts = dateKey.split('/');
+                    var christianYear = parseInt(parts[0], 10) + 1911;
+                    var date = new Date(christianYear + '-' + parts[1] + '-' + parts[2]);
+                    var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+                    return weekdays[date.getDay()];
+                }
+
+                function renderPDFStyleSchedule(yearMonth) {
+                    var meta = monthMeta[yearMonth];
+                    monthLabel.textContent = meta.name;
+                    rowsContainer.innerHTML = '';
+
+                    var totalDaysWithClass = 0;
+                    var rowsHtml = '';
+
+                    for (var day = 1; day <= meta.days; day++) {
+                        var dayStr = String(day).padStart(2, '0');
+                        var fullDateKey = yearMonth + '/' + dayStr;
+                        var lessons = courseDatabase[fullDateKey];
+
+                        if (lessons && lessons.length > 0) {
+                            totalDaysWithClass++;
+                            var weekday = getChineseWeekDay(fullDateKey);
+                            var isWeekend = weekday === '星期六' || weekday === '星期日';
+                            var dayBgClass = isWeekend ? 'bg-rose-50/50' : 'bg-white';
+                            var weekdayColorClass = isWeekend ? 'text-rose-600' : 'text-slate-600';
+
+                            rowsHtml += '<tr class="' + dayBgClass + ' page-break">';
+                            rowsHtml += '<td class="font-bold text-slate-800">' + fullDateKey + '</td>';
+                            rowsHtml += '<td class="font-semibold ' + weekdayColorClass + '">' + weekday + '</td>';
+
+                            for (var p = 0; p < 8; p++) {
+                                var lesson = lessons[p];
+                                if (lesson) {
+                                    var roomName = String(lesson.room || '').trim();
+                                    var isNonC501 = roomName.toUpperCase() !== 'C501' && roomName !== '';
+                                    var teacherName = String(lesson.teacher || '').replace(/^\d+/, '').trim();
+                                    rowsHtml +=
+                                        '<td class="p-1 text-center transition-all ' + (isNonC501 ? 'bg-amber-50/80' : '') + '">' +
+                                        '<div class="font-extrabold text-slate-800 text-[11px] leading-snug mb-0.5">' + lesson.name + '</div>' +
+                                        '<div class="text-[10px] text-slate-500 font-medium">' +
+                                        '<span class="' + (isNonC501 ? 'text-amber-700 font-bold' : 'text-emerald-700') + '">' + (roomName || 'C501') + '</span>' +
+                                        '<span class="mx-0.5">·</span>' +
+                                        '<span>' + (teacherName || '未安排') + '</span>' +
+                                        '</div>' +
+                                        '</td>';
+                                } else {
+                                    rowsHtml += '<td class="bg-slate-50/30 text-slate-300">-</td>';
+                                }
+                            }
+                            rowsHtml += '</tr>';
+                        }
+                    }
+
+                    if (totalDaysWithClass === 0) {
+                        noDataAlert.classList.remove('hidden');
+                        rowsContainer.innerHTML = '';
+                    } else {
+                        noDataAlert.classList.add('hidden');
+                        rowsContainer.innerHTML = rowsHtml;
+                    }
+                }
+
+                document.querySelectorAll('input[name="month-group"]').forEach(function (radio) {
+                    radio.addEventListener('change', function (e) {
+                        renderPDFStyleSchedule(e.target.value);
+                    });
+                });
+
+                var now = new Date();
+                var rocYear = now.getFullYear() - 1911;
+                var curMonth = String(now.getMonth() + 1).padStart(2, '0');
+                var todayMonthKey = rocYear + '/' + curMonth;
+                var initialMonth = "115/10";
+                var targetRadio = document.querySelector('input[name="month-group"][value="' + todayMonthKey + '"]');
+
+                if (targetRadio) {
+                    document.querySelectorAll('input[name="month-group"]').forEach(function (r) {
+                        r.checked = false;
+                    });
+                    targetRadio.checked = true;
+                    initialMonth = todayMonthKey;
+                } else {
+                    var checkedRadio = document.querySelector('input[name="month-group"]:checked');
+                    if (checkedRadio) {
+                        initialMonth = checkedRadio.value;
+                    }
+                }
+
+                renderPDFStyleSchedule(initialMonth);
+            },
+            error: function (xhr, status, error) {
+                console.error("無法取得 schedule.json", error);
+            }
+        });
+    }
+
+    function initLocationPage($) {
+        loadSharedLayout($, {
+            badgeText: '分署位置與交通資訊',
+            badgeAddClass: 'bg-emerald-700',
+            backgroundImages: HEADER_BG_IMAGES
+        });
+
+        var mrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/';
+        var lrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/?system=KLRT&station=C4';
+
+        function getNowTime() {
+            var now = new Date();
+            var hh = String(now.getHours()).padStart(2, '0');
+            var mm = String(now.getMinutes()).padStart(2, '0');
+            var ss = String(now.getSeconds()).padStart(2, '0');
+            return hh + ':' + mm + ':' + ss;
+        }
+
+        function createTrainRow(direction, time, isLrt) {
+            var timeColor = 'text-slate-800';
+            var formattedTime = '';
+            var estimateTime = time;
+
+            if (estimateTime === 0) {
+                timeColor = 'text-green-700 font-extrabold animate-pulse';
+                formattedTime = '🚄進站中';
+            } else if (estimateTime === 1) {
+                timeColor = 'text-red-500 font-extrabold animate-pulse';
+                formattedTime = '<1分鐘';
+            } else if (!isNaN(estimateTime) && estimateTime !== '') {
+                timeColor = 'text-amber-600 font-bold';
+                formattedTime = estimateTime + ' 分鐘';
+            } else {
+                timeColor = 'text-slate-600';
+                formattedTime = estimateTime;
+            }
+
+            return '' +
+                '<div class="flex-1 flex items-center justify-between bg-slate-50 border border-slate-100 rounded-lg p-2.5 transition-all hover:bg-slate-100/50">' +
+                '<span class="text-sm font-bold text-slate-700 flex items-center gap-1.5">' +
+                '<i class="fa-solid fa-circle-arrow-right ' + (isLrt ? 'text-emerald-500' : 'text-red-500') + ' text-xs"></i>' +
+                direction +
+                '</span>' +
+                '<span class="text-sm font-semibold ' + timeColor + '">' + formattedTime + '</span>' +
+                '</div>';
+        }
+
+        function renderData(data, containerId, timeId, isLrt) {
+            var container = document.getElementById(containerId);
+            var timeSpan = document.getElementById(timeId);
+            var htmlContent = '';
+            var trains = Array.isArray(data) ? data : (data.trains || data.data || []);
+
+            if (trains.length === 0) {
+                htmlContent = '<div class="text-center py-4 text-xs text-slate-400 w-full">目前暫無列車進站資訊</div>';
+            } else {
+                trains.forEach(function (train) {
+                    var direction = train.TripHeadSign || train.descr || train.direction || '未定義方向';
+                    var time = train.EstimateTime !== undefined ? train.EstimateTime : (train.arrival !== undefined ? train.arrival : '未偵測');
+                    htmlContent += createTrainRow(direction, time, isLrt);
+                });
+            }
+
+            container.innerHTML = htmlContent;
+            timeSpan.textContent = '更新於 ' + getNowTime();
+        }
+
+        async function fetchMrtData() {
+            var container = document.getElementById('mrt-info-container');
+            var timeSpan = document.getElementById('mrt-update-time');
+            try {
+                var response = await fetch(mrtApiUrl);
+                if (!response.ok) {
+                    throw new Error('API 連線失敗');
+                }
+                var data = await response.json();
+                renderData(data, 'mrt-info-container', 'mrt-update-time', false);
+            } catch (error) {
+                console.error('MRT Fetch Error:', error);
+                container.innerHTML = '<div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full"><i class="fa-solid fa-circle-exclamation"></i> 捷運 API 連線異常</div>';
+                timeSpan.textContent = '更新失敗';
+            }
+        }
+
+        async function fetchLrtData() {
+            var container = document.getElementById('lrt-info-container');
+            var timeSpan = document.getElementById('lrt-update-time');
+            try {
+                var response = await fetch(lrtApiUrl);
+                if (!response.ok) {
+                    throw new Error('API 連線失敗');
+                }
+                var data = await response.json();
+                renderData(data, 'lrt-info-container', 'lrt-update-time', true);
+            } catch (error) {
+                console.error('LRT Fetch Error:', error);
+                container.innerHTML = '<div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full"><i class="fa-solid fa-circle-exclamation"></i> 輕軌 API 連線異常</div>';
+                timeSpan.textContent = '更新失敗';
+            }
+        }
+
+        fetchMrtData();
+        fetchLrtData();
+        setInterval(function () {
+            fetchMrtData();
+            fetchLrtData();
+        }, 60000);
+    }
+
+    function initAdminPage() {
+        if (!document.body.classList.contains('page-admin')) {
+            return;
+        }
+
+        var uploader = document.getElementById('excel-uploader');
+        var uploadButton = document.getElementById('upload-button');
+        var fileNameDisplay = document.getElementById('file-name');
+        var downloadButton = document.getElementById('download-json');
+        var statusDisplay = document.getElementById('status');
+        var scheduleData = {};
+
+        if (!uploader || !uploadButton || !fileNameDisplay || !downloadButton || !statusDisplay) {
+            return;
+        }
+
+        uploadButton.addEventListener('click', function () {
+            uploader.click();
+        });
+
+        uploader.addEventListener('change', function (event) {
+            var file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+
+            fileNameDisplay.textContent = '已選擇檔案：' + file.name;
+            statusDisplay.textContent = '讀取中...';
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var data = new Uint8Array(e.target.result);
+                var workbook = XLSX.read(data, { type: 'array' });
+
+                try {
+                    var scheduleSheet = XLSX.utils.sheet_to_json(workbook.Sheets['課表']);
+                    var teacherSheet = XLSX.utils.sheet_to_json(workbook.Sheets['常用老師以及舊資料對應']);
+                    var courseSheet = XLSX.utils.sheet_to_json(workbook.Sheets['常用課程以及單位課程']);
+
+                    var teacherMap = teacherSheet.reduce(function (acc, row) {
+                        acc[row['代碼']] = (String(row['老師姓名']).replace(/^\\d+/, '') || '').trim();
+                        return acc;
+                    }, {});
+
+                    var courseMap = courseSheet.reduce(function (acc, row) {
+                        acc[row['代碼']] = (String(row['課程名稱']).replace(/^\\d+/, '') || '').trim();
+                        return acc;
+                    }, {});
+
+                    scheduleData = {};
+                    scheduleSheet.forEach(function (row) {
+                        if (!row['日期']) {
+                            return;
+                        }
+
+                        var date;
+                        if (typeof row['日期'] === 'number') {
+                            var excelEpoch = new Date(1899, 11, 30);
+                            date = new Date(excelEpoch.getTime() + row['日期'] * 86400000);
+                        } else {
+                            date = new Date(row['日期']);
+                        }
+
+                        var year = date.getFullYear();
+                        var month = date.getMonth() + 1;
+                        var day = date.getDate();
+                        var formattedDate = year + '/' + String(month).padStart(2, '0') + '/' + String(day).padStart(2, '0');
+                        console.log(formattedDate);
+
+                        if (!scheduleData[formattedDate]) {
+                            scheduleData[formattedDate] = [];
+                        }
+
+                        scheduleData[formattedDate].push({
+                            time: row['時間'] || '',
+                            name: courseMap[row['課程代碼']] || '未知課程',
+                            room: row['教室'] || '未指定',
+                            teacher: teacherMap[row['教師1代碼']] || '未安排'
+                        });
+                    });
+
+                    downloadButton.disabled = false;
+                    statusDisplay.textContent = '🎉 成功解析 ' + scheduleSheet.length + ' 筆課程！請點擊下方按鈕下載。';
+                } catch (err) {
+                    statusDisplay.textContent = "❌ 解析失敗，請確認 Excel 格式是否正確，並包含 '課表'、'常用老師以及舊資料對應'、'常用課程以及單位課程' 這三個工作表。";
+                    downloadButton.disabled = true;
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        downloadButton.addEventListener('click', function () {
+            var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(scheduleData, null, 2));
+            var downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "schedule.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        });
+    }
+
+    function ensureJQuery(callback) {
+        if (typeof window.jQuery !== 'undefined') {
+            callback(window.jQuery);
+            return;
+        }
+
+        var script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js';
+        script.onload = function () {
+            callback(window.jQuery);
+        };
+        script.onerror = function () {
+            console.error('jQuery 載入失敗');
+        };
+        document.head.appendChild(script);
+    }
+
+    function runPageInitializer($, initializers) {
+        var body = document.body;
+        var pageKeys = Object.keys(initializers);
+
+        for (var i = 0; i < pageKeys.length; i++) {
+            var className = pageKeys[i];
+            if (body.classList.contains(className)) {
+                initializers[className]($);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initHeaderNavigation();
+        initAdminPage();
+
+        var body = document.body;
+        var jqueryPageInitializers = {
+            'page-index': initIndexPage,
+            'page-course': initCoursePage,
+            'page-month': initMonthPage,
+            'page-location': initLocationPage
+        };
+        var needsJQuery = Object.keys(jqueryPageInitializers).some(function (className) {
+            return body.classList.contains(className);
+        });
+
+        if (!needsJQuery) {
+            return;
+        }
+
+        ensureJQuery(function ($) {
+            runPageInitializer($, jqueryPageInitializers);
+        });
+    });
+})();

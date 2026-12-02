@@ -1,0 +1,90 @@
+body {
+    font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+
+center {
+    display: none;
+}
+
+script[src*="somee.com"]~* {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+.weather-card-transition {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.page-course .month-radio:checked + label {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25), 0 2px 4px -1px rgba(5, 150, 105, 0.15);
+    transform: translateY(-1px);
+}
+
+.page-month .month-radio:checked + label {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25);
+    transform: translateY(-1px);
+}
+
+@keyframes ping-slow {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    70%,
+    100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+
+.ping-radar {
+    animation: ping-slow 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.page-month .schedule-table th,
+.page-month .schedule-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.page-month .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media print {
+    .page-month {
+        background-color: white !important;
+        color: black !important;
+    }
+
+    .page-month header,
+    .page-month .no-print,
+    .page-month footer {
+        display: none !important;
+    }
+
+    .page-month main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .page-month .schedule-table th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page-month .page-break {
+        page-break-inside: avoid;
+    }
+}
