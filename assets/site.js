@@ -568,20 +568,20 @@
                         '</div>' +
                         '<div class="flex flex-wrap gap-3 md:gap-6 border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-8 shrink-0">' +
                         '<div class="flex items-center gap-2">' +
-                        '<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500">' +
-                        '<i class="fa-solid fa-person-chalkboard"></i>' +
+                        '<div class="w-10 h-10 rounded-xl bg-amber-500 text-white border border-slate-100 flex items-center justify-center text-slate-500">' +
+                        '<i class="fa-solid fa-chalkboard-user"></i>' +
                         '</div>' +
                         '<div>' +
-                        '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">Instructor</p>' +
+                        '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">講師</p>' +
                         '<p class="text-slate-700 font-black mt-0.5">' + nextCourse.teacher + '</p>' +
                         '</div>' +
                         '</div>' +
                         '<div class="flex items-center gap-2">' +
-                        '<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500">' +
-                        '<i class="fa-solid fa-map-pin"></i>' +
+                        '<div class="w-10 h-10 rounded-xl  bg-amber-500 text-white border border-slate-100 flex items-center justify-center text-slate-500">' +
+                        '<i class="fa-solid fa-location-dot"></i>' +
                         '</div>' +
                         '<div>' +
-                        '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">Classroom</p>' +
+                        '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">教室</p>' +
                         '<p class="text-slate-700 font-black mt-0.5">' + nextCourse.room + '</p>' +
                         '</div>' +
                         '</div>' +
