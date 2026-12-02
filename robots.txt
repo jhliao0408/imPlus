@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://jhliao0408.github.io/imPlus/sitemap.xml
+Sitemap: http://implus.somee.com/sitemap.xml
