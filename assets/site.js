@@ -249,7 +249,7 @@
                 formattedTime = '🚄進站中';
             } else if (estimateTime === 1) {
                 timeColor = 'text-red-500 font-extrabold animate-pulse';
-                formattedTime = '<1分鐘';
+                formattedTime = '<1 分鐘';
             } else if (!isNaN(estimateTime) && estimateTime !== '') {
                 timeColor = 'text-amber-600 font-bold';
                 formattedTime = estimateTime + ' 分鐘';
