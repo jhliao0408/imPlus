@@ -5,13 +5,24 @@
         <!-- 左側：Logo 與 桌機版選單 (對齊左側，此處為全站唯一維護選單的地方) -->
         <div class="flex items-center h-full gap-8">
             <!-- Logo 區塊 -->
-            <a href="course.html" class="flex items-center h-full p-0 m-0">
+            <a href="index.html" class="flex items-center h-full p-0 m-0">
                 <img src="https://jhliao0408.github.io/imPlus/images/navLogo.jpg" alt="智慧行動生活+"
                     class="h-full w-auto object-contain p-0 m-0 block">
             </a>
 
             <!-- 桌機版選單 (md 以上顯示，靠左對齊緊隨 Logo 旁) -->
             <div id="desktop-nav-menu" class="hidden md:flex items-center h-full gap-6">
+                <div class="relative group py-2">
+                    <a href="index.html"
+                        class="flex items-center gap-2 text-slate-800 hover:text-emerald-600 font-extrabold text-base sm:text-lg md:text-xl transition-colors focus:outline-none">
+                        <i class="fa-solid fa-house text-slate-800 transition-colors group-hover:text-emerald-600"></i>
+                        <span>回首頁</span>
+
+                    </a>
+
+                </div>
+
+
                 <!-- 選項 1：課表查詢 -->
                 <div class="relative group py-2">
                     <button
@@ -35,7 +46,7 @@
                             <i class="fa-solid fa-calendar-day text-emerald-600"></i>
                             <span>詳細課表查詢</span>
                         </a>
-                      
+
                     </div>
                 </div>
 
@@ -51,16 +62,17 @@
                     <!-- 下拉選單區塊 - 靠左對齊 -->
                     <div
                         class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-xl shadow-xl border border-slate-100 py-2 w-48 z-50 transform origin-top transition-all duration-200">
-                        <a target="_blank" href="https://jhliao0408.github.io/imPlus/Attachments/VTHandbook.pdf"
-                            class="flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 font-bold text-xs sm:text-sm md:text-base text-slate-700 hover:text-emerald-600 transition-colors">
-                            <i class="fa-solid fa-book-open text-emerald-600"></i>
-                            <span>學員手冊</span>
-                        </a>
-                        <div class="border-t border-slate-100 my-1"></div>
                         <a href="location.html"
                             class="flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 font-bold text-xs sm:text-sm md:text-base text-slate-700 hover:text-emerald-600 transition-colors">
                             <i class="fa-solid fa-map-location text-emerald-600"></i>
                             <span>分署位置&交通</span>
+                        </a>
+
+                        <div class="border-t border-slate-100 my-1"></div>
+                        <a target="_blank" href="https://jhliao0408.github.io/imPlus/Attachments/VTHandbook.pdf"
+                            class="flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 font-bold text-xs sm:text-sm md:text-base text-slate-700 hover:text-emerald-600 transition-colors">
+                            <i class="fa-solid fa-book-open text-emerald-600"></i>
+                            <span>學員手冊</span>
                         </a>
 
                     </div>
@@ -126,7 +138,15 @@
         const mobileContainer = document.getElementById('mobile-menu-container');
         if (!desktopNav || !mobileContainer) return;
 
-        let html = '';
+        let html = `<div class="relative group py-2">
+                    <a href="index.html"
+                        class="flex items-center gap-2 text-slate-800 hover:text-emerald-600 font-extrabold text-base sm:text-lg md:text-xl transition-colors focus:outline-none">
+                        <i
+                            class="fa-solid fa-house text-emerald-600 transition-colors"></i>
+                        <span>回首頁</span>
+                    </a>
+                </div>`;
+        
         desktopNav.querySelectorAll('.group').forEach((group, idx) => {
             const btn = group.querySelector('button');
             const dropdown = group.querySelector('.group-hover\\:block, [class*="group-hover:block"]');
@@ -203,7 +223,6 @@
 
                 // 💡 核心優化：限制面板最大高度為固定值（例如 260px，可依喜好微調），當高於 260px 時就會在內部產生滑順捲軸
                 mobilePanel.style.maxHeight = '200px';
-
             }
 
             function closeMenu() {
