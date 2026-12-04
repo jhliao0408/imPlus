@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>http://implus.somee.com/index.html</loc>
+    <loc>https://jhliao0408.github.io/imPlusSomee/index.html</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>http://implus.somee.com/course.html</loc>
+    <loc>https://jhliao0408.github.io/imPlusSomee/course.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>http://implus.somee.com/month.html</loc>
+    <loc>https://jhliao0408.github.io/imPlusSomee/month.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>http://implus.somee.com/location.html</loc>
+    <loc>https://jhliao0408.github.io/imPlusSomee/location.html</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
