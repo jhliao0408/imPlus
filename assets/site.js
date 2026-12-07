@@ -471,7 +471,7 @@
         }
 
         function updateCurrentCourse() {
-            $.getJSON('https://jhliao0408.github.io/imPlus/jsons/schedule.json', function (schedule) {
+            $.getJSON('jsons/schedule.json', function (schedule) {
                 var now = new Date();
                 var rocYear = now.getFullYear() - 1911;
                 var month = String(now.getMonth() + 1).padStart(2, '0');
@@ -814,7 +814,7 @@
         });
 
         $.ajax({
-            url: 'https://jhliao0408.github.io/imPlus/jsons/schedule.json',
+            url: 'jsons/schedule.json',
             method: 'GET',
             dataType: 'json',
             success: function (data) {
