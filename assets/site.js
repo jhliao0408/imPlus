@@ -13,7 +13,7 @@
         "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80"
     ];
 
-    var COURSE_MONTH_META = {
+    var MONTH_META = {
         "115/09": { name: "115 年 09 月", days: 30, startWeekDay: 2 },
         "115/10": { name: "115 年 10 月", days: 31, startWeekDay: 4 },
         "115/11": { name: "115 年 11 月", days: 30, startWeekDay: 0 },
@@ -23,20 +23,30 @@
         "116/03": { name: "116 年 03 月", days: 31, startWeekDay: 1 }
     };
 
-    var MONTH_TABLE_META = {
-        "115/09": { name: "115 年 09 月", days: 30 },
-        "115/10": { name: "115 年 10 月", days: 31 },
-        "115/11": { name: "115 年 11 月", days: 30 },
-        "115/12": { name: "115 年 12 月", days: 31 },
-        "116/01": { name: "116 年 01 月", days: 31 },
-        "116/02": { name: "116 年 02 月", days: 28 },
-        "116/03": { name: "116 年 03 月", days: 31 }
-    };
-
     var PARTIAL_VERSION = '202612021130';
 
     function withVersion(path) {
         return path + '?v=' + PARTIAL_VERSION;
+    }
+
+    function getChineseWeekDay(dateKey) {
+        var parts = dateKey.split('/');
+        var date = new Date(Number(parts[0]) + 1911, Number(parts[1]) - 1, Number(parts[2]));
+        return ['日', '一', '二', '三', '四', '五', '六'][date.getDay()];
+    }
+
+    function cleanPrefixedName(value) {
+        return String(value || '').trim().replace(/^\d+/, '').trim();
+    }
+
+    function selectInitialMonth(todayMonthKey) {
+        var targetRadio = document.querySelector('input[name="month-group"][value="' + todayMonthKey + '"]');
+        if (targetRadio) {
+            targetRadio.checked = true;
+            return todayMonthKey;
+        }
+        var checkedRadio = document.querySelector('input[name="month-group"]:checked');
+        return checkedRadio ? checkedRadio.value : '115/10';
     }
 
     function initHeaderNavigation() {
@@ -137,15 +147,9 @@
             menuIcon.classList.add('fa-xmark');
             mobilePanel.classList.add('menu-open');
             var layout = getMenuLayout();
-            mobilePanel.style.setProperty('position', 'fixed', 'important');
-            mobilePanel.style.setProperty('left', '0', 'important');
-            mobilePanel.style.setProperty('right', '0', 'important');
             mobilePanel.style.setProperty('top', layout.topPx + 'px', 'important');
             mobilePanel.style.setProperty('height', layout.openHeightPx + 'px', 'important');
             mobilePanel.style.setProperty('max-height', layout.openHeightPx + 'px', 'important');
-            mobilePanel.style.setProperty('overflow-y', 'auto', 'important');
-            mobilePanel.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
-            mobilePanel.style.setProperty('touch-action', 'pan-y', 'important');
         }
 
         function closeMenu() {
@@ -153,9 +157,8 @@
             menuIcon.classList.remove('fa-xmark');
             menuIcon.classList.add('fa-bars');
             mobilePanel.classList.remove('menu-open');
-            mobilePanel.style.setProperty('height', '0', 'important');
-            mobilePanel.style.setProperty('max-height', '0', 'important');
-            mobilePanel.style.setProperty('overflow-y', 'hidden', 'important');
+            mobilePanel.style.removeProperty('height');
+            mobilePanel.style.removeProperty('max-height');
         }
 
         window.addEventListener('resize', function () {
@@ -334,56 +337,37 @@
             timeSpan.textContent = '更新於 ' + getNowTime();
         }
 
-        async function fetchMrtData() {
-            var container = document.getElementById('mrt-info-container');
-            var timeSpan = document.getElementById('mrt-update-time');
+        async function fetchTrainData(url, containerId, timeId, isLrt) {
+            var container = document.getElementById(containerId);
+            var timeSpan = document.getElementById(timeId);
             if (!container || !timeSpan) {
                 return;
             }
             try {
-                var response = await fetch(mrtApiUrl);
+                var response = await fetch(url);
                 if (!response.ok) {
                     throw new Error('API 連線失敗');
                 }
                 var data = await response.json();
-                renderData(data, 'mrt-info-container', 'mrt-update-time', false);
+                renderData(data, containerId, timeId, isLrt);
             } catch (error) {
-                console.error('MRT Fetch Error:', error);
-                container.innerHTML = '<div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full"><i class="fa-solid fa-circle-exclamation"></i> 捷運 API 連線異常</div>';
+                console.error((isLrt ? 'LRT' : 'MRT') + ' Fetch Error:', error);
+                container.innerHTML = '<div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full"><i class="fa-solid fa-circle-exclamation"></i> ' + (isLrt ? '輕軌' : '捷運') + ' API 連線異常</div>';
                 timeSpan.textContent = '更新失敗';
             }
         }
 
-        async function fetchLrtData() {
-            var container = document.getElementById('lrt-info-container');
-            var timeSpan = document.getElementById('lrt-update-time');
-            if (!container || !timeSpan) {
-                return;
-            }
-            try {
-                var response = await fetch(lrtApiUrl);
-                if (!response.ok) {
-                    throw new Error('API 連線失敗');
-                }
-                var data = await response.json();
-                renderData(data, 'lrt-info-container', 'lrt-update-time', true);
-            } catch (error) {
-                console.error('LRT Fetch Error:', error);
-                container.innerHTML = '<div class="flex items-center justify-center py-3 text-red-500 text-xs font-semibold gap-1 w-full"><i class="fa-solid fa-circle-exclamation"></i> 輕軌 API 連線異常</div>';
-                timeSpan.textContent = '更新失敗';
-            }
+        function refreshTrains() {
+            fetchTrainData(mrtApiUrl, 'mrt-info-container', 'mrt-update-time', false);
+            fetchTrainData(lrtApiUrl, 'lrt-info-container', 'lrt-update-time', true);
         }
 
         function startRealtimeBoard() {
-            fetchMrtData();
-            fetchLrtData();
+            refreshTrains();
             if (refreshTimer) {
                 clearInterval(refreshTimer);
             }
-            refreshTimer = setInterval(function () {
-                fetchMrtData();
-                fetchLrtData();
-            }, 60000);
+            refreshTimer = setInterval(refreshTrains, 60000);
         }
 
         var boardContainer = $(containerSelector);
@@ -677,20 +661,12 @@
             dataType: 'json',
             success: function (data) {
                 var courseDatabase = data;
-                var monthMeta = COURSE_MONTH_META;
+                var monthMeta = MONTH_META;
 
                 var calendarGrid = document.getElementById('calendar-grid');
                 var calendarTitle = document.getElementById('calendar-title');
                 var selectedDateStr = document.getElementById('selected-date-str');
                 var dayScheduleList = document.getElementById('day-schedule-list');
-
-                function getChineseWeekDay(dateKey) {
-                    var parts = dateKey.split('/');
-                    var christianYear = parseInt(parts[0], 10) + 1911;
-                    var date = new Date(christianYear + '-' + parts[1] + '-' + parts[2]);
-                    var weekdays = ["日", "一", "二", "三", "四", "五", "六"];
-                    return weekdays[date.getDay()];
-                }
 
                 function showDayDetail(dateKey) {
                     selectedDateStr.textContent = dateKey + ' (星期' + getChineseWeekDay(dateKey) + ')';
@@ -704,8 +680,7 @@
                     dayScheduleList.innerHTML = courses.map(function (c, index) {
                         var roomName = String(c.room || '').trim();
                         var isNonC501 = roomName.toUpperCase() !== 'C501' && roomName !== '';
-                        var rawTeacher = String(c.teacher || '未安排').trim();
-                        var cleanTeacher = rawTeacher.replace(/^\d+/, '');
+                        var cleanTeacher = cleanPrefixedName(c.teacher) || '未安排';
                         var cardBg = isNonC501 ? 'bg-amber-50/80 border-amber-300' : 'bg-emerald-50/40 border-emerald-100 hover:border-emerald-200';
                         var badgeColor = isNonC501 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200';
                         var roomBadge = isNonC501
@@ -823,21 +798,7 @@
                 var curDay = String(now.getDate()).padStart(2, '0');
                 var todayKey = rocYear + '/' + curMonth + '/' + curDay;
                 var todayMonthKey = rocYear + '/' + curMonth;
-                var initialMonth = "115/10";
-                var targetRadio = document.querySelector('input[name="month-group"][value="' + todayMonthKey + '"]');
-
-                if (targetRadio) {
-                    document.querySelectorAll('input[name="month-group"]').forEach(function (r) {
-                        r.checked = false;
-                    });
-                    targetRadio.checked = true;
-                    initialMonth = todayMonthKey;
-                } else {
-                    var checkedRadio = document.querySelector('input[name="month-group"]:checked');
-                    if (checkedRadio) {
-                        initialMonth = checkedRadio.value;
-                    }
-                }
+                var initialMonth = selectInitialMonth(todayMonthKey);
 
                 renderCalendar(initialMonth);
                 selectDate(todayKey);
@@ -862,19 +823,11 @@
             dataType: 'json',
             success: function (data) {
                 var courseDatabase = data;
-                var monthMeta = MONTH_TABLE_META;
+                var monthMeta = MONTH_META;
 
                 var rowsContainer = document.getElementById('schedule-rows');
                 var monthLabel = document.getElementById('target-month-label');
                 var noDataAlert = document.getElementById('no-data-alert');
-
-                function getChineseWeekDay(dateKey) {
-                    var parts = dateKey.split('/');
-                    var christianYear = parseInt(parts[0], 10) + 1911;
-                    var date = new Date(christianYear + '-' + parts[1] + '-' + parts[2]);
-                    var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
-                    return weekdays[date.getDay()];
-                }
 
                 function renderPDFStyleSchedule(yearMonth) {
                     var meta = monthMeta[yearMonth];
@@ -891,7 +844,7 @@
 
                         if (lessons && lessons.length > 0) {
                             totalDaysWithClass++;
-                            var weekday = getChineseWeekDay(fullDateKey);
+                            var weekday = '星期' + getChineseWeekDay(fullDateKey);
                             var isWeekend = weekday === '星期六' || weekday === '星期日';
                             var dayBgClass = isWeekend ? 'bg-rose-50/50' : 'bg-white';
                             var weekdayColorClass = isWeekend ? 'text-rose-600' : 'text-slate-600';
@@ -905,7 +858,7 @@
                                 if (lesson) {
                                     var roomName = String(lesson.room || '').trim();
                                     var isNonC501 = roomName.toUpperCase() !== 'C501' && roomName !== '';
-                                    var teacherName = String(lesson.teacher || '').replace(/^\d+/, '').trim();
+                                    var teacherName = cleanPrefixedName(lesson.teacher);
                                     rowsHtml +=
                                         '<td class="p-1 text-center transition-all ' + (isNonC501 ? 'bg-amber-50/80' : '') + '">' +
                                         '<div class="font-extrabold text-slate-800 text-[11px] leading-snug mb-0.5">' + lesson.name + '</div>' +
@@ -942,26 +895,13 @@
                 var rocYear = now.getFullYear() - 1911;
                 var curMonth = String(now.getMonth() + 1).padStart(2, '0');
                 var todayMonthKey = rocYear + '/' + curMonth;
-                var initialMonth = "115/10";
-                var targetRadio = document.querySelector('input[name="month-group"][value="' + todayMonthKey + '"]');
-
-                if (targetRadio) {
-                    document.querySelectorAll('input[name="month-group"]').forEach(function (r) {
-                        r.checked = false;
-                    });
-                    targetRadio.checked = true;
-                    initialMonth = todayMonthKey;
-                } else {
-                    var checkedRadio = document.querySelector('input[name="month-group"]:checked');
-                    if (checkedRadio) {
-                        initialMonth = checkedRadio.value;
-                    }
-                }
+                var initialMonth = selectInitialMonth(todayMonthKey);
 
                 renderPDFStyleSchedule(initialMonth);
             },
             error: function (xhr, status, error) {
                 console.error("無法取得 schedule.json", error);
+                document.getElementById('schedule-rows').innerHTML = '<tr><td colspan="10" class="text-center text-rose-500 font-bold py-6">載入課表失敗！</td></tr>';
             }
         });
     }
@@ -1000,6 +940,50 @@
             return;
         }
 
+        function formatScheduleDate(value, date1904) {
+            var year;
+            var month;
+            var day;
+            if (typeof value === 'number') {
+                var parsed = XLSX.SSF.parse_date_code(value, { date1904: date1904 });
+                if (!parsed) {
+                    throw new Error('無效的 Excel 日期：' + value);
+                }
+                year = parsed.y;
+                month = parsed.m;
+                day = parsed.d;
+            } else if (value instanceof Date) {
+                year = value.getFullYear();
+                month = value.getMonth() + 1;
+                day = value.getDate();
+            } else {
+                var match = String(value).trim().match(/^(\d{3,4})[\/-](\d{1,2})[\/-](\d{1,2})(?:[T\s].*)?$/);
+                if (match) {
+                    year = Number(match[1]);
+                    if (match[1].length === 3) {
+                        year += 1911;
+                    }
+                    month = Number(match[2]);
+                    day = Number(match[3]);
+                } else {
+                    var parsedDate = new Date(value);
+                    if (Number.isNaN(parsedDate.getTime())) {
+                        throw new Error('無法辨識的日期：' + value);
+                    }
+                    year = parsedDate.getFullYear();
+                    month = parsedDate.getMonth() + 1;
+                    day = parsedDate.getDate();
+                }
+            }
+
+            var date = new Date(Date.UTC(year, month - 1, day));
+            if (!Number.isInteger(year) || year < 1912 || date.getUTCFullYear() !== year ||
+                date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+                throw new Error('無效的日期：' + value);
+            }
+            return (year - 1911) + '/' + String(month).padStart(2, '0') + '/' + String(day).padStart(2, '0');
+        }
+
         uploadButton.addEventListener('click', function () {
             uploader.click();
         });
@@ -1012,24 +996,31 @@
 
             fileNameDisplay.textContent = '已選擇檔案：' + file.name;
             statusDisplay.textContent = '讀取中...';
+            downloadButton.disabled = true;
 
             var reader = new FileReader();
             reader.onload = function (e) {
-                var data = new Uint8Array(e.target.result);
-                var workbook = XLSX.read(data, { type: 'array' });
-
                 try {
+                    var data = new Uint8Array(e.target.result);
+                    var workbook = XLSX.read(data, { type: 'array' });
+                    var requiredSheets = ['課表', '常用老師以及舊資料對應', '常用課程以及單位課程'];
+                    requiredSheets.forEach(function (name) {
+                        if (!workbook.Sheets[name]) {
+                            throw new Error('缺少工作表：' + name);
+                        }
+                    });
                     var scheduleSheet = XLSX.utils.sheet_to_json(workbook.Sheets['課表']);
                     var teacherSheet = XLSX.utils.sheet_to_json(workbook.Sheets['常用老師以及舊資料對應']);
                     var courseSheet = XLSX.utils.sheet_to_json(workbook.Sheets['常用課程以及單位課程']);
+                    var date1904 = !!(workbook.Workbook && workbook.Workbook.WBProps && workbook.Workbook.WBProps.date1904);
 
                     var teacherMap = teacherSheet.reduce(function (acc, row) {
-                        acc[row['代碼']] = (String(row['老師姓名']).replace(/^\\d+/, '') || '').trim();
+                        acc[row['代碼']] = cleanPrefixedName(row['老師姓名']);
                         return acc;
                     }, {});
 
                     var courseMap = courseSheet.reduce(function (acc, row) {
-                        acc[row['代碼']] = (String(row['課程名稱']).replace(/^\\d+/, '') || '').trim();
+                        acc[row['代碼']] = cleanPrefixedName(row['課程名稱']);
                         return acc;
                     }, {});
 
@@ -1039,19 +1030,7 @@
                             return;
                         }
 
-                        var date;
-                        if (typeof row['日期'] === 'number') {
-                            var excelEpoch = new Date(1899, 11, 30);
-                            date = new Date(excelEpoch.getTime() + row['日期'] * 86400000);
-                        } else {
-                            date = new Date(row['日期']);
-                        }
-
-                        var year = date.getFullYear();
-                        var month = date.getMonth() + 1;
-                        var day = date.getDate();
-                        var formattedDate = year + '/' + String(month).padStart(2, '0') + '/' + String(day).padStart(2, '0');
-                        console.log(formattedDate);
+                        var formattedDate = formatScheduleDate(row['日期'], date1904);
 
                         if (!scheduleData[formattedDate]) {
                             scheduleData[formattedDate] = [];
@@ -1068,9 +1047,15 @@
                     downloadButton.disabled = false;
                     statusDisplay.textContent = '🎉 成功解析 ' + scheduleSheet.length + ' 筆課程！請點擊下方按鈕下載。';
                 } catch (err) {
-                    statusDisplay.textContent = "❌ 解析失敗，請確認 Excel 格式是否正確，並包含 '課表'、'常用老師以及舊資料對應'、'常用課程以及單位課程' 這三個工作表。";
+                    console.error('課表解析失敗:', err);
+                    statusDisplay.textContent = '❌ 解析失敗，請確認 Excel 格式及工作表是否正確。' + err.message;
                     downloadButton.disabled = true;
                 }
+            };
+            reader.onerror = function () {
+                console.error('Excel 讀取失敗:', reader.error);
+                statusDisplay.textContent = '❌ 讀取檔案失敗，請重新選擇檔案。';
+                downloadButton.disabled = true;
             };
             reader.readAsArrayBuffer(file);
         });
@@ -1093,7 +1078,7 @@
         }
 
         var script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js';
+        script.src = 'https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js';
         script.onload = function () {
             callback(window.jQuery);
         };

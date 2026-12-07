@@ -19,7 +19,7 @@
     <!-- 引入 Tailwind CSS 進行精美 UI 渲染 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="assets/site.min.css?v=202612021130">
+    <link rel="stylesheet" href="assets/site.min.css?v=202612071133">
 </head>
 
 <body class="bg-slate-50 min-h-screen pb-12 page-month">
@@ -110,8 +110,11 @@
                         <span class="font-semibold text-slate-700">查詢月份：</span><span id="target-month-label"
                             class="font-bold text-emerald-600">115年10月</span>
                     </div>
-                    <div class="no-print lg:hidden text-lg fa-solid text-blue-800">
-                        <i class="fa-solid fa-mobile-screen-button text-red-700 mr-1"></i> 行動裝置支援橫向滑動完整檢視
+
+                    <div
+                        class="no-print lg:hidden flex items-center justify-center gap-1 mt-2 text-sm sm:text-base text-blue-800 whitespace-nowrap">
+                        <i class="fa-solid fa-mobile-screen-button text-red-700" aria-hidden="true"></i>
+                        <span>行動裝置支援橫向滑動完整檢視</span>
                     </div>
                 </div>
             </div>
@@ -159,7 +162,7 @@
     <footer id="app-footer" class="text-center text-slate-400 text-sm mt-12 mb-6 no-print"></footer>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="assets/site.min.js?v=202612021130"></script>
+    <script src="assets/site.min.js?v=202612071133"></script>
 </body>
 
 </html>

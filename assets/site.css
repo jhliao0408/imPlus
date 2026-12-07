@@ -2,10 +2,6 @@ body {
     font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
-center {
-    display: none;
-}
-
 script[src*="somee.com"]~* {
     display: none !important;
     visibility: hidden !important;
@@ -16,18 +12,28 @@ script[src*="somee.com"]~* {
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.page-course .month-radio:checked + label {
-    background: linear-gradient(135deg, #059669, #10b981);
-    color: white;
-    box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25), 0 2px 4px -1px rgba(5, 150, 105, 0.15);
-    transform: translateY(-1px);
+.course-card-transition {
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.course-card-transition:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.15), 0 4px 6px -2px rgba(16, 185, 129, 0.03);
+}
+
+.page-course .month-radio:checked + label,
 .page-month .month-radio:checked + label {
     background: linear-gradient(135deg, #059669, #10b981);
     color: white;
-    box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25);
     transform: translateY(-1px);
+}
+
+.page-course .month-radio:checked + label {
+    box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25), 0 2px 4px -1px rgba(5, 150, 105, 0.15);
+}
+
+.page-month .month-radio:checked + label {
+    box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25);
 }
 
 @keyframes ping-slow {
@@ -128,6 +134,20 @@ script[src*="somee.com"]~* {
 @media (min-width: 768px) {
     #mobile-menu-panel {
         display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: 0s !important;
+        scroll-behavior: auto !important;
+    }
+
+    .course-card-transition:hover {
+        transform: none;
     }
 }
 
