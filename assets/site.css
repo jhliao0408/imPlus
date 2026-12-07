@@ -2,12 +2,6 @@ body {
     font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
-script[src*="somee.com"]~* {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-}
-
 .weather-card-transition {
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
