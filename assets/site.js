@@ -198,6 +198,49 @@
         };
     }
 
+    function initRegistrationInfo() {
+        var container = document.getElementById('registration-info-container');
+        if (!container) {
+            return;
+        }
+
+        fetch('partials/registration-info.html', { cache: 'no-cache' })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.text();
+            })
+            .then(function (html) {
+                var template = document.createElement('template');
+                template.innerHTML = html;
+                var deadlineElement = template.content.querySelector('time[data-registration-deadline]');
+                var deadline = deadlineElement && Date.parse(deadlineElement.getAttribute('datetime'));
+                if (!deadlineElement || !Number.isFinite(deadline)) {
+                    throw new Error('報名截止時間無效');
+                }
+
+                function removeAfterDeadline() {
+                    var remaining = deadline - Date.now();
+                    if (remaining <= 0) {
+                        container.replaceChildren();
+                    } else {
+                        setTimeout(removeAfterDeadline, Math.min(remaining, 2147483647));
+                    }
+                }
+
+                if (Date.now() < deadline) {
+                    container.replaceChildren(template.content);
+                    removeAfterDeadline();
+                }
+            })
+            .catch(function (error) {
+                console.error('報名資訊載入失敗:', error);
+                container.textContent = '報名資訊載入失敗，請稍後再試。';
+                container.className = 'mb-8 text-red-600';
+            });
+    }
+
     function loadSharedLayout($, options) {
         var header = $('#app-header');
         if (header.length) {
@@ -1067,6 +1110,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        initRegistrationInfo();
         initHeaderNavigation();
         initAdminPage();
 

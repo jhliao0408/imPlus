@@ -1,0 +1,129 @@
+        <!-- 🏢 報名資訊區塊 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+
+            <!-- 區塊標題 (與 location.html 及 index.html 完全一致的經典綠色標題列) -->
+            <div class="p-6 md:p-8 border-b border-slate-100">
+                <h2 class="text-3xl font-bold text-slate-800 flex items-center gap-3">
+                    <i class="fa-solid fa-graduation-cap text-emerald-600"></i>
+                    <span class="text-2xl md:text-2xl lg:text-3xl">116年智慧行動商務系統開發 第 01期💥報名中</span>
+                </h2>
+                <p class="mt-2 text-slate-500 text-lg">自辦訓練高就業率特色課程，帶您系統化掌握前後端與行動 APP 開發精髓</p>
+                <a href="courseIntro.html"
+                    class="registration-course-link mt-4 items-center gap-2 font-bold text-orange-500 hover:text-orange-700">
+                    <span>查看詳細課程介紹</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            <!-- 重要招生與時程資訊面板 (Grid Layout) - 針對報名時程強化與加入呼吸動態 -->
+            <div
+                class="p-6 md:p-8 bg-slate-50/50 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-b border-slate-100">
+
+                <!-- 報名期間 (加入明顯邊框呼吸特效、縮放動畫與線上報名快捷按鈕) -->
+                <div
+                    class="bg-white p-6 rounded-2xl border-2 registration-glow transition-all duration-300 transform hover:scale-[1.03] flex flex-col justify-between gap-4 relative">
+                    <div class="flex items-center gap-5">
+                        <div
+                            class="w-14 h-14 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl flex-shrink-0 relative">
+                            <i class="fa-solid fa-id-card animate-bounce"></i>
+                            <!-- 綠色動態呼吸燈 -->
+                            <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+                                <span
+                                    class="ping-active absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+                            </span>
+                        </div>
+                        <div>
+                            <p class="text-xs text-emerald-650 font-extrabold uppercase tracking-widest">Ongoing
+                                Registration</p>
+                            <p class="text-base font-extrabold text-slate-800 mt-0.5 flex items-center gap-1.5">
+                                <span>報名期間</span>
+                                <span
+                                    class="px-2 py-0.5 text-[10px] font-black bg-emerald-600 text-white rounded-full animate-pulse">搶先報名</span>
+                            </p>
+                            <p class="text-lg font-black text-emerald-700 mt-1 leading-snug">115/11/30 00:00<br>~
+                                <!-- 更新報名日期時，請同時修改 datetime 和顯示文字 -->
+                                <time data-registration-deadline datetime="2027-01-29T17:00:00+08:00">116/1/29 17:00</time></p>
+                        </div>
+                    </div>
+                    <!-- 💥 新增的頂部線上報名按鈕 (第一行動呼籲) -->
+                    <a href="https://its.taiwanjobs.gov.tw/Course/Detail?ID=166367" target="_blank"
+                        rel="noopener noreferrer"
+                        class="w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md shadow-emerald-500/10 hover:shadow-emerald-500/25 transition-all duration-200 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane animate-pulse"></i>
+                        <span>查詢資格、考試資訊及線上報名</span>
+                    </a>
+                </div>
+
+                <!-- 訓練期間 -->
+                <div
+                    class="bg-white p-6 rounded-2xl border border-slate-150 shadow-sm transition-all duration-300 hover:border-emerald-300 transform hover:scale-[1.01] flex items-center gap-5">
+                    <div
+                        class="w-14 h-14 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl flex-shrink-0">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Training Period</p>
+                        <p class="text-sm font-semibold text-slate-500 mt-0.5">訓練期間</p>
+                        <p class="text-lg font-black text-slate-850 mt-2 leading-relaxed">116/3/31 ~ 116/9/23</p>
+                    </div>
+                </div>
+
+                <!-- 甄試日期 -->
+                <div
+                    class="bg-white p-6 rounded-2xl border border-slate-150 shadow-sm transition-all duration-300 hover:border-emerald-300 transform hover:scale-[1.01] flex items-center gap-5">
+                    <div
+                        class="w-14 h-14 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl flex-shrink-0">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Exam Date</p>
+                        <p class="text-sm font-semibold text-slate-500 mt-0.5">甄試日期</p>
+                        <p class="text-xl font-black text-emerald-600 mt-2">116/2/20</p>
+                    </div>
+                </div>
+
+                <!-- 招生人數 -->
+                <div
+                    class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-emerald-200 transition-colors">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl flex-shrink-0">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Capacity</p>
+                        <p class="text-sm font-semibold text-slate-500 mt-0.5">招訓人數</p>
+                        <p class="text-base font-black text-slate-800 mt-1">30 人</p>
+                    </div>
+                </div>
+
+                <!-- 訓練職類 -->
+                <div
+                    class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-emerald-200 transition-colors">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl flex-shrink-0">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Category</p>
+                        <p class="text-sm font-semibold text-slate-500 mt-0.5">訓練職類</p>
+                        <p class="text-base font-black text-slate-800 mt-1">電腦程式設計</p>
+                    </div>
+                </div>
+
+                <!-- 總訓練時數 -->
+                <div
+                    class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-emerald-200 transition-colors">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl flex-shrink-0">
+                        <i class="fa-regular fa-clock"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Total Hours</p>
+                        <p class="text-sm font-semibold text-slate-500 mt-0.5">總訓練時數</p>
+                        <p class="text-base font-black text-slate-800 mt-1">900 小時</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>

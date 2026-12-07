@@ -47,6 +47,47 @@ script[src*="somee.com"]~* {
     animation: ping-slow 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+@keyframes custom-ping {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+}
+
+.ping-active {
+    animation: custom-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes border-glow {
+    0%,
+    100% {
+        border-color: #10b981;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+    }
+
+    50% {
+        border-color: #059669;
+        box-shadow: 0 0 25px rgba(5, 150, 105, 0.45);
+    }
+}
+
+.registration-glow {
+    animation: border-glow 2.5s infinite;
+}
+
+.registration-course-link {
+    display: none;
+}
+
+.page-index .registration-course-link {
+    display: inline-flex;
+}
+
 .page-month .schedule-table th,
 .page-month .schedule-table td {
     border: 1px solid #cbd5e1;
