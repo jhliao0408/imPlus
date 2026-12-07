@@ -966,6 +966,15 @@
         });
     }
 
+    function initCourseDetailPage($) {
+        loadSharedLayout($, {
+            badgeText: '課程報名與詳細介紹',
+            badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
+            badgeAddClass: 'bg-emerald-600',
+            backgroundImages: INDEX_BG_IMAGES
+        });
+    }
+
     function initLocationPage($) {
         loadSharedLayout($, {
             badgeText: '分署位置與交通資訊',
@@ -1118,6 +1127,7 @@
         var jqueryPageInitializers = {
             'page-index': initIndexPage,
             'page-course': initCoursePage,
+            'page-course-detail': initCourseDetailPage,
             'page-month': initMonthPage,
             'page-location': initLocationPage
         };

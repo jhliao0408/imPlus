@@ -418,32 +418,7 @@
 
     <!-- jQuery 引用 -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="assets/site.min.js?v=202612071031"></script>
-    <script>
-        $(function () {
-            $("#app-header").load("partials/header.html?v=202612021130", function () {
-                var $badge = $("#header-badge");
-                if ($badge.length) {
-                    $badge.text("課程報名與詳細介紹");
-                    $badge.removeClass("bg-orange-600 bg-red-700 bg-slate-700").addClass("bg-emerald-600");
-                }
-
-                var bgImages = [
-                    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
-                    "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
-                    "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80"
-                ];
-                var $bgImg = $("#random-header-bg");
-                if ($bgImg.length && bgImages.length) {
-                    var randImg = bgImages[Math.floor(Math.random() * bgImages.length)];
-                    $bgImg.attr("src", randImg).on("load", function () {
-                        $(this).removeClass("opacity-0").addClass("opacity-100");
-                    });
-                }
-            });
-            $("#app-footer").load("partials/footer.html?v=202612021130");
-        });
-    </script>
+    <script src="assets/site.min.js?v=202612071103"></script>
 </body>
 
 </html>
