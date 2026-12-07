@@ -629,7 +629,7 @@
         });
 
         $.ajax({
-            url: 'https://jhliao0408.github.io/imPlus/jsons/schedule.json',
+            url: 'jsons/schedule.json',
             method: 'GET',
             dataType: 'json',
             success: function (data) {
