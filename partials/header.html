@@ -1,13 +1,13 @@
 <!-- 頂部導航列 (Navbar) - 整合 RWD 漢堡選單與等高對齊 -->
-<nav class="fixed top-0 left-0 w-full z-40 bg-[#e8ebf0] border-b border-slate-300/60 shadow-md no-print h-12 sm:h-14 md:h-16">
+<nav
+    class="fixed top-0 left-0 w-full z-40 bg-[#e8ebf0] border-b border-slate-300/60 shadow-md no-print h-12 sm:h-14 md:h-16">
     <div class="max-w-7xl mx-auto px-2 h-full flex items-center justify-between">
 
         <!-- 左側：Logo 與 桌機版選單 (對齊左側，此處為全站唯一維護選單的地方) -->
         <div class="flex items-center h-full gap-8">
             <!-- Logo 區塊 -->
             <a href="index.html" class="flex items-center h-full p-0 m-0">
-                <img src="images/navLogo.jpg" alt="智慧行動生活+"
-                    class="h-full w-auto object-contain p-0 m-0 block">
+                <img src="images/navLogo.jpg" alt="智慧行動生活+" class="h-full w-auto object-contain p-0 m-0 block">
             </a>
 
             <!-- 桌機版選單 (md 以上顯示，靠左對齊緊隨 Logo 旁) -->
@@ -62,17 +62,28 @@
                     <!-- 下拉選單區塊 - 靠左對齊 -->
                     <div
                         class="absolute left-0 top-full hidden group-hover:block bg-white text-slate-800 rounded-xl shadow-xl border border-slate-100 py-2 w-48 z-50 transform origin-top transition-all duration-200">
+                        <div class="border-t border-slate-100 my-1"></div>
+                        <a target="_blank" href="Attachments/VTHandbook.pdf"
+                            class="flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 font-bold text-xs sm:text-sm md:text-base text-slate-700 hover:text-emerald-600 transition-colors">
+                            <i class="fa-solid fa-book-open text-emerald-600"></i>
+                            <span>課程介紹&報名</span>
+                        </a>
                         <a href="location.html"
                             class="flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 font-bold text-xs sm:text-sm md:text-base text-slate-700 hover:text-emerald-600 transition-colors">
                             <i class="fa-solid fa-map-location text-emerald-600"></i>
                             <span>分署位置&交通</span>
                         </a>
-
+                        <div class="border-t border-slate-100 my-1"></div>
+                        <a target="_blank" href="Attachments/CurriculumAssessmentGuide.pdf"
+                            class="flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 font-bold text-xs sm:text-sm md:text-base text-slate-700 hover:text-emerald-600 transition-colors">
+                            <i class="fa-solid fa-book-open text-emerald-600"></i>
+                            <span>課程與評量手冊</span>
+                        </a>
                         <div class="border-t border-slate-100 my-1"></div>
                         <a target="_blank" href="Attachments/VTHandbook.pdf"
                             class="flex items-center gap-2 px-4 py-2.5 hover:bg-slate-50 font-bold text-xs sm:text-sm md:text-base text-slate-700 hover:text-emerald-600 transition-colors">
                             <i class="fa-solid fa-book-open text-emerald-600"></i>
-                            <span>學員手冊</span>
+                            <span>115年學員手冊</span>
                         </a>
 
                     </div>
@@ -98,7 +109,8 @@
 </nav>
 
 <!-- 頂部內容層 (Hero Banner) - 獨立放置在 Navbar 下方 -->
-<div class="relative top-0 left-0 w-full bg-slate-900 text-white shadow-xl overflow-hidden no-print py-10 md:py-12 mt-12 sm:mt-14 md:mt-16">
+<div
+    class="relative top-0 left-0 w-full bg-slate-900 text-white shadow-xl overflow-hidden no-print py-10 md:py-12 mt-12 sm:mt-14 md:mt-16">
     <!-- 背景圖片層 (透過 JS 自動隨機抽換) -->
     <div class="absolute inset-0 z-0">
         <img id="random-header-bg"
