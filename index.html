@@ -197,7 +197,7 @@
                 </div>
 
                 <!-- 🔗 子卡片容器：在手機與大螢幕一律並排不堆疊 (grid-cols-2) -->
-                <div class="grid grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-2 lg:grid-cols-1 gap-3.5">
                     <!-- 整月課表一覽 -->
                     <a href="month.html" class="relative overflow-hidden weather-card-transition group bg-gradient-to-br from-slate-50 to-white hover:from-indigo-500 hover:to-violet-600 border border-indigo-100 hover:border-indigo-500/10 rounded-2xl p-4 flex items-center justify-start hover:shadow-lg hover:shadow-indigo-100 active:scale-95 h-[80px] md:h-[110px]">
                         <!-- 前置圖示 + 放大文字 -->
@@ -239,7 +239,19 @@
                 </div>
 
                 <!-- 🔗 子卡片容器：在手機與大螢幕一律並排不堆疊 (grid-cols-2) -->
-                <div class="grid grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-2 gap-3.5 mb-3.5">
+                    <!-- 課程介紹&報名 -->
+                    <a href="courseIntro.html" class="relative overflow-hidden weather-card-transition group bg-gradient-to-br from-slate-50 to-white hover:from-emerald-400 hover:to-teal-500 border border-emerald-100 hover:border-emerald-500/10 rounded-2xl p-4 flex items-center justify-start hover:shadow-lg hover:shadow-emerald-50 active:scale-95 h-[80px] md:h-[110px]">
+                        <!-- 前置圖示 + 放大文字 -->
+                        <span class="flex items-center gap-2 md:gap-2.5 font-black text-slate-700 group-hover:text-white text-sm md:text-lg lg:text-xl tracking-tight z-10">
+                            <i class="fa-solid fa-house-flag text-emerald-600 group-hover:text-white text-base md:text-xl transition-colors"></i>
+                            <span>課程介紹&報名</span>
+                        </span>
+                        <!-- 融入右下角的大背景浮水印圖示 -->
+                        <div class="absolute -right-4 -bottom-4 text-slate-200 group-hover:text-white/10 text-5xl md:text-7xl weather-card-transition z-0">
+                            <i class="fa-solid fa-house-flag"></i>
+                        </div>
+                    </a>
                     <!-- 分署位置&交通資訊 -->
                     <a href="location.html" class="relative overflow-hidden weather-card-transition group bg-gradient-to-br from-slate-50 to-white hover:from-emerald-400 hover:to-teal-500 border border-emerald-100 hover:border-emerald-500/10 rounded-2xl p-4 flex items-center justify-start hover:shadow-lg hover:shadow-emerald-50 active:scale-95 h-[80px] md:h-[110px]">
                         <!-- 前置圖示 + 放大文字 -->
@@ -253,16 +265,32 @@
                         </div>
                     </a>
 
-                    <!-- 學員手冊 -->
-                    <a href="https://jhliao0408.github.io/imPlus/Attachments/VTHandbook.pdf" target="_blank" class="relative overflow-hidden weather-card-transition group bg-gradient-to-br from-slate-50 to-white hover:from-emerald-400 hover:to-teal-500 border border-emerald-100 hover:border-emerald-500/10 rounded-2xl p-4 flex items-center justify-start hover:shadow-lg hover:shadow-emerald-50 active:scale-95 h-[80px] md:h-[110px]">
+                    
+                </div>
+                 <div class="grid grid-cols-2 gap-3.5">
+                       <!-- 課程與評量手冊 -->
+                    <a href="Attachments/CurriculumAssessmentGuide.pdf" target="_blank" class="relative overflow-hidden weather-card-transition group bg-gradient-to-br from-slate-50 to-white hover:from-emerald-400 hover:to-teal-500 border border-emerald-100 hover:border-emerald-500/10 rounded-2xl p-4 flex items-center justify-start hover:shadow-lg hover:shadow-emerald-50 active:scale-95 h-[80px] md:h-[110px]">
                         <!-- 前置圖示 + 放大文字 -->
                         <span class="flex items-center gap-2 md:gap-2.5 font-black text-slate-700 group-hover:text-white text-sm md:text-lg lg:text-xl tracking-tight z-10">
-                            <i class="fa-solid fa-book-open text-emerald-600 group-hover:text-white text-base md:text-xl transition-colors"></i>
-                            <span>學員手冊</span>
+                            <i class="fa-solid fa-book text-emerald-600 group-hover:text-white text-base md:text-xl transition-colors"></i>
+                            <span>課程與評量手冊</span>
                         </span>
                         <!-- 融入右下角的大背景浮水印圖示 -->
                         <div class="absolute -right-4 -bottom-4 text-slate-200 group-hover:text-white/10 text-5xl md:text-7xl weather-card-transition z-0">
-                            <i class="fa-solid fa-book-open"></i>
+                            <i class="fa-solid fa-book"></i>
+                        </div>
+                    </a>
+
+                    <!-- 學員手冊 -->
+                    <a href="Attachments/VTHandbook.pdf" target="_blank" class="relative overflow-hidden weather-card-transition group bg-gradient-to-br from-slate-50 to-white hover:from-emerald-400 hover:to-teal-500 border border-emerald-100 hover:border-emerald-500/10 rounded-2xl p-4 flex items-center justify-start hover:shadow-lg hover:shadow-emerald-50 active:scale-95 h-[80px] md:h-[110px]">
+                        <!-- 前置圖示 + 放大文字 -->
+                        <span class="flex items-center gap-2 md:gap-2.5 font-black text-slate-700 group-hover:text-white text-sm md:text-lg lg:text-xl tracking-tight z-10">
+                            <i class="fa-solid fa-address-book text-emerald-600 group-hover:text-white text-base md:text-xl transition-colors"></i>
+                            <span>115年學員手冊</span>
+                        </span>
+                        <!-- 融入右下角的大背景浮水印圖示 -->
+                        <div class="absolute -right-4 -bottom-4 text-slate-200 group-hover:text-white/10 text-5xl md:text-7xl weather-card-transition z-0">
+                            <i class="fa-solid fa-address-book"></i>
                         </div>
                     </a>
                 </div>
