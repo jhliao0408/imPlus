@@ -531,7 +531,7 @@
                                     time: course.time,
                                     name: course.name,
                                     room: course.room,
-                                    teacher: course.teacher,
+                                    teacher: course.teacher.slice(0, -2) + '○○',
                                     startVal: startTimeVal
                                 };
                             }
@@ -680,7 +680,7 @@
                     dayScheduleList.innerHTML = courses.map(function (c, index) {
                         var roomName = String(c.room || '').trim();
                         var isNonC501 = roomName.toUpperCase() !== 'C501' && roomName !== '';
-                        var cleanTeacher = cleanPrefixedName(c.teacher) || '未安排';
+                        var cleanTeacher = cleanPrefixedName(c.teacher).slice(0, -2) + '○○' || '未安排';
                         var cardBg = isNonC501 ? 'bg-amber-50/80 border-amber-300' : 'bg-emerald-50/40 border-emerald-100 hover:border-emerald-200';
                         var badgeColor = isNonC501 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200';
                         var roomBadge = isNonC501
@@ -858,7 +858,7 @@
                                 if (lesson) {
                                     var roomName = String(lesson.room || '').trim();
                                     var isNonC501 = roomName.toUpperCase() !== 'C501' && roomName !== '';
-                                    var teacherName = cleanPrefixedName(lesson.teacher);
+                                    var teacherName = cleanPrefixedName(lesson.teacher).slice(0, -2) + '○○';
                                     rowsHtml +=
                                         '<td class="p-1 text-center transition-all ' + (isNonC501 ? 'bg-amber-50/80' : '') + '">' +
                                         '<div class="font-extrabold text-slate-800 text-[11px] leading-snug mb-0.5">' + lesson.name + '</div>' +
