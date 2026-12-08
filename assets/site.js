@@ -6,12 +6,19 @@
         "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=2000&q=80",
         "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=2000&q=80"
     ];
-
     var INDEX_BG_IMAGES = [
         "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
         "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
-        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80"
+        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=2000&q=80"
     ];
+ 
+  /*   var INDEX_BG_IMAGES = [
+        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80"
+    ]; */
 
     var MONTH_META = {
         "115/09": { name: "115 年 09 月", days: 30, startWeekDay: 2 },
@@ -563,7 +570,7 @@
                         '</div>' +
                         '<div>' +
                         '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">講師</p>' +
-                        '<p class="text-slate-700 font-black mt-0.5">' + activeCourse.teacher + '</p>' +
+                        '<p class="text-slate-700 font-black mt-0.5">' + activeCourse.teacher.slice(0, -2) + '○○' + '</p>' +
                         '</div>' +
                         '</div>' +
                         '<div class="flex items-center gap-2">' +
