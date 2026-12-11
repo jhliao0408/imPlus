@@ -1,473 +1,421 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>智慧行動生活+ | 高雄即時開放資料看板</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome 圖示庫 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧行動生活+ | 高雄市圖書館館舍即時資訊</title>
+    <meta name="description" content="智慧行動生活+ 高雄市立圖書館各分館開放時間、電話、地址與即時資訊查詢。">
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Noto Sans TC', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
-          }
+    <!-- 與原站一致的 CDN 與資源載入 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/site.min.css?v=202612071133">
+
+    <style>
+        .lib-card-transition {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
-      }
-    }
-  </script>
+        .lib-card-transition:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.18), 0 4px 6px -2px rgba(16, 185, 129, 0.05);
+        }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
 
-  <!-- 頂部導航欄 (智慧行動生活+ 風格) -->
-  <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 transition-all">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      
-      <!-- Brand Logo & Title -->
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
-          <i class="fa-solid fa-shapes text-lg"></i>
-        </div>
-        <div>
-          <div class="flex items-center space-x-2">
-            <span class="font-bold text-lg bg-gradient-to-r from-brand-700 to-indigo-600 bg-clip-text text-transparent">智慧行動生活+</span>
-            <span class="px-2 py-0.5 text-xs font-semibold bg-brand-50 text-brand-700 rounded-full border border-brand-100">Live API</span>
-          </div>
-          <p class="text-[11px] text-slate-400 font-medium">高雄市政府開放資料即時看板</p>
-        </div>
-      </div>
+<body class="bg-slate-50 min-h-screen pb-12 page-course">
 
-      <!-- 右側狀態與操作列 -->
-      <div class="flex items-center space-x-3">
-        <!-- 呼吸燈指示器 -->
-        <div id="statusBadge" class="hidden sm:flex items-center space-x-2 px-3 py-1 bg-slate-100 rounded-full text-xs text-slate-600 font-medium border border-slate-200">
-          <span class="relative flex h-2 w-2">
-            <span id="pingDot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span id="statusDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <span id="statusText">Worker 連線中</span>
-        </div>
+    <!-- 頂部導航與動態橫幅（由 site.js 自動從 partials/header.html 填入） -->
+    <header id="app-header" class="relative bg-slate-900 text-white shadow-xl mb-8 overflow-hidden no-print"></header>
 
-        <!-- 重新整理按鈕 -->
-        <button id="refreshBtn" onclick="fetchData()" class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-xs font-medium rounded-lg shadow-sm transition-all duration-150">
-          <i id="refreshIcon" class="fa-solid fa-rotate-right"></i>
-          <span>更新資料</span>
-        </button>
-      </div>
+    <main class="max-w-7xl mx-auto px-4">
 
-    </div>
-  </header>
+        <!-- 頂部控制列：統計、搜尋與行政區標籤 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 mb-8 space-y-5">
+            
+            <!-- 上半部：搜尋框與狀態統計 -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- 搜尋框 (字體放大至 text-base) -->
+                <div class="flex-1 max-w-lg relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="搜尋館名、行政區、路名、電話..." 
+                        oninput="handleSearch()"
+                        class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
+                    >
+                </div>
 
-  <!-- 主內容容器 -->
-  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-    
-    <!-- 概覽數據卡片 (Overview Stats) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-      <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
-        <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
-          <i class="fa-solid fa-database text-xl"></i>
-        </div>
-        <div>
-          <div class="text-xs text-slate-400 font-medium">總筆數</div>
-          <div id="statTotal" class="text-2xl font-bold text-slate-800">--</div>
-        </div>
-      </div>
+                <!-- 右側操作按鈕與視圖切換 (字體放大至 text-sm / text-base) -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- 統計資訊 -->
+                    <div class="flex items-center gap-2.5 text-sm bg-slate-50 border border-slate-100 px-4 py-2.5 rounded-xl">
+                        <span class="text-slate-500">總館舍: <b id="statTotal" class="text-slate-800 text-base">--</b></span>
+                        <span class="text-slate-200">|</span>
+                        <span class="text-emerald-700 font-semibold">符合: <b id="statFiltered" class="text-base">--</b> 館</span>
+                    </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
-        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
-          <i class="fa-solid fa-filter text-xl"></i>
-        </div>
-        <div>
-          <div class="text-xs text-slate-400 font-medium">過濾顯示</div>
-          <div id="statFiltered" class="text-2xl font-bold text-indigo-600">--</div>
-        </div>
-      </div>
+                    <!-- 視圖切換 -->
+                    <div class="bg-slate-100 p-1.5 rounded-xl flex items-center gap-1.5 border border-slate-200 text-sm">
+                        <button id="viewCardBtn" onclick="setViewMode('cards')" class="px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm">
+                            <i class="fa-solid fa-grip mr-1"></i> 卡片
+                        </button>
+                        <button id="viewTableBtn" onclick="setViewMode('table')" class="px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all">
+                            <i class="fa-solid fa-table-list mr-1"></i> 表格
+                        </button>
+                    </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
-        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
-          <i class="fa-solid fa-table-columns text-xl"></i>
-        </div>
-        <div>
-          <div class="text-xs text-slate-400 font-medium">欄位數</div>
-          <div id="statFields" class="text-2xl font-bold text-slate-800">--</div>
-        </div>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
-        <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
-          <i class="fa-regular fa-clock text-xl"></i>
-        </div>
-        <div>
-          <div class="text-xs text-slate-400 font-medium">最後更新時間</div>
-          <div id="statTime" class="text-xs font-semibold text-slate-700 mt-1">--</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 控制列：搜尋、視圖切換與匯出 -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      
-      <!-- 搜尋框 -->
-      <div class="relative flex-1">
-        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-        <input 
-          type="text" 
-          id="searchInput" 
-          placeholder="搜尋任意關鍵字 (如站名、代碼、區域、內容)..." 
-          oninput="handleSearch()"
-          class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all"
-        >
-      </div>
-
-      <!-- 右側視圖切換與下載 -->
-      <div class="flex items-center space-x-2 self-end md:self-auto">
-        <!-- 視圖切換按鈕組 -->
-        <div class="bg-slate-100 p-1 rounded-xl flex items-center space-x-1 border border-slate-200 text-xs">
-          <button id="viewCardBtn" onclick="setViewMode('cards')" class="px-3 py-1.5 rounded-lg font-medium transition-all bg-white text-brand-600 shadow-xs">
-            <i class="fa-solid fa-grip mr-1"></i> 卡片視圖
-          </button>
-          <button id="viewTableBtn" onclick="setViewMode('table')" class="px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition-all">
-            <i class="fa-solid fa-table-list mr-1"></i> 表格視圖
-          </button>
-        </div>
-
-        <!-- 匯出 CSV 按鈕 -->
-        <button onclick="exportCSV()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-xl border border-slate-200 flex items-center space-x-1.5 transition-all">
-          <i class="fa-solid fa-file-arrow-down"></i>
-          <span>匯出 CSV</span>
-        </button>
-      </div>
-
-    </div>
-
-    <!-- 狀態展示區：Loading / Error / Empty -->
-    <div id="loadingState" class="py-20 flex flex-col items-center justify-center space-y-3">
-      <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin"></div>
-      <p class="text-sm font-medium text-slate-500">正在透過 Cloudflare Workers 讀取高市府即時資料...</p>
-    </div>
-
-    <div id="errorState" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center max-w-xl mx-auto my-10">
-      <i class="fa-solid fa-triangle-exclamation text-3xl text-rose-500 mb-2"></i>
-      <h3 class="text-base font-semibold text-rose-800">無法讀取資料</h3>
-      <p id="errorMessage" class="text-xs text-rose-600 mt-1 mb-4">連線發生錯誤，請稍後重試。</p>
-      <button onclick="fetchData()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium rounded-xl shadow-sm">
-        重新嘗試連線
-      </button>
-    </div>
-
-    <!-- 資料呈現區 -->
-    <div id="contentArea" class="hidden">
-      <!-- 1. 卡片視圖容器 -->
-      <div id="cardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-
-      <!-- 2. 表格視圖容器 -->
-      <div id="tableContainer" class="hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead id="tableHead" class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider"></thead>
-            <tbody id="tableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- 頁腳 -->
-  <footer class="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-400">
-    <div class="max-w-7xl mx-auto px-4">
-      <p>智慧行動生活+ 學生學習成果展示 | 資料來源：高雄市政府資料開放平台 (API 代理)</p>
-      <p class="mt-1 font-mono text-[10px] text-slate-400">Endpoint: fancy-pine-1887.jhliao0408.workers.dev</p>
-    </div>
-  </footer>
-
-  <!-- 核心資料處理邏輯 JavaScript -->
-  <script>
-    const API_URL = "https://fancy-pine-1887.jhliao0408.workers.dev/";
-    let rawDataList = [];
-    let filteredDataList = [];
-    let viewMode = "cards"; // 'cards' | 'table'
-
-    // 頁面載入後自動取得資料
-    window.addEventListener("DOMContentLoaded", () => {
-      fetchData();
-    });
-
-    async function fetchData() {
-      showLoading(true);
-      hideError();
-
-      const refreshIcon = document.getElementById("refreshIcon");
-      refreshIcon.classList.add("fa-spin");
-
-      try {
-        const response = await fetch(API_URL);
-        if (!response.ok) {
-          throw new Error(`HTTP 狀態碼: ${response.status}`);
-        }
-        
-        let json = await response.json();
-
-        // 智慧相容多種政府資料格式 (Array 或包裹在 data / records / result 中)
-        if (Array.isArray(json)) {
-          rawDataList = json;
-        } else if (json.data && Array.isArray(json.data)) {
-          rawDataList = json.data;
-        } else if (json.records && Array.isArray(json.records)) {
-          rawDataList = json.records;
-        } else if (json.result && Array.isArray(json.result.records)) {
-          rawDataList = json.result.records;
-        } else {
-          // 若為單一物件則包裝成陣列
-          rawDataList = [json];
-        }
-
-        filteredDataList = [...rawDataList];
-        
-        // 更新頂部數據
-        updateStats();
-        // 渲染畫面
-        render();
-
-        // 更新連線狀態
-        updateStatusBadge(true);
-      } catch (err) {
-        console.error("資料載入失敗:", err);
-        showError(err.message);
-        updateStatusBadge(false);
-      } finally {
-        showLoading(false);
-        refreshIcon.classList.remove("fa-spin");
-      }
-    }
-
-    function render() {
-      const contentArea = document.getElementById("contentArea");
-      const cardsContainer = document.getElementById("cardsContainer");
-      const tableHead = document.getElementById("tableHead");
-      const tableBody = document.getElementById("tableBody");
-
-      if (filteredDataList.length === 0) {
-        cardsContainer.innerHTML = `
-          <div class="col-span-full py-16 text-center text-slate-400">
-            <i class="fa-solid fa-box-open text-4xl mb-3 text-slate-300"></i>
-            <p class="text-sm">沒有找到符合條件的資料</p>
-          </div>
-        `;
-        tableBody.innerHTML = `
-          <tr><td colspan="100" class="py-12 text-center text-slate-400">沒有符合條件的資料</td></tr>
-        `;
-        contentArea.classList.remove("hidden");
-        return;
-      }
-
-      // 取得所有可能存在的欄位名稱 (Keys)
-      const allKeys = Array.from(
-        new Set(filteredDataList.flatMap(item => Object.keys(item || {})))
-      );
-
-      // --- 1. 渲染卡片視圖 ---
-      cardsContainer.innerHTML = filteredDataList.map((item, index) => {
-        // 智慧萃取主標題 (優先取常見命名字段)
-        const titleKey = allKeys.find(k => /(名稱|站名|標題|項目|name|title|station)/i.test(k)) || allKeys[0];
-        const titleVal = item[titleKey] || `項目 #${index + 1}`;
-
-        // 取得其餘詳細屬性 (最多展示 6 個次要欄位避免卡片過長)
-        const subFields = allKeys
-          .filter(k => k !== titleKey)
-          .slice(0, 6)
-          .map(k => {
-            const val = item[k] !== undefined && item[k] !== null ? String(item[k]) : "--";
-            return `
-              <div class="flex justify-between items-start text-[11px] py-1 border-b border-slate-50 last:border-none">
-                <span class="text-slate-400 font-medium truncate max-w-[40%]">${escapeHtml(k)}</span>
-                <span class="text-slate-700 font-semibold text-right truncate max-w-[58%]">${escapeHtml(val)}</span>
-              </div>
-            `;
-          }).join("");
-
-        return `
-          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-brand-200 transition-all duration-200 flex flex-col justify-between group">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-2 py-0.5 text-[10px] font-bold tracking-wider bg-slate-100 text-slate-500 rounded-md group-hover:bg-brand-50 group-hover:text-brand-600 transition-colors">
-                  #${index + 1}
-                </span>
-                <i class="fa-solid fa-circle-info text-slate-300 group-hover:text-brand-500 transition-colors text-xs"></i>
-              </div>
-              <h4 class="font-bold text-slate-800 text-sm mb-3 group-hover:text-brand-600 transition-colors line-clamp-1">
-                ${escapeHtml(String(titleVal))}
-              </h4>
-              <div class="bg-slate-50/70 p-3 rounded-xl space-y-0.5">
-                ${subFields}
-              </div>
+                    <!-- 匯出 CSV -->
+                    <button onclick="exportCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-arrow-down text-base"></i>
+                        <span>匯出</span>
+                    </button>
+                </div>
             </div>
-          </div>
-        `;
-      }).join("");
 
-      // --- 2. 渲染表格視圖 ---
-      tableHead.innerHTML = `
-        <tr>
-          <th class="py-3 px-4 w-12 text-center">#</th>
-          ${allKeys.map(k => `<th class="py-3 px-4 whitespace-nowrap">${escapeHtml(k)}</th>`).join("")}
-        </tr>
-      `;
+            <!-- 下半部：熱門行政區快速篩選 Pills (字體放大至 text-sm) -->
+            <div class="pt-4 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1 text-sm">
+                <span class="text-slate-500 font-medium whitespace-nowrap"><i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>區域快選:</span>
+                <div id="districtPills" class="flex items-center gap-1.5"></div>
+            </div>
 
-      tableBody.innerHTML = filteredDataList.map((item, index) => {
-        const cells = allKeys.map(k => {
-          const val = item[k] !== undefined && item[k] !== null ? String(item[k]) : "--";
-          return `<td class="py-3 px-4 whitespace-nowrap max-w-xs truncate font-mono text-[11px]">${escapeHtml(val)}</td>`;
-        }).join("");
+        </div>
 
-        return `
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3 px-4 text-center font-mono text-slate-400 font-medium">${index + 1}</td>
-            ${cells}
-          </tr>
-        `;
-      }).join("");
+        <!-- 讀取中狀態 -->
+        <div id="loadingState" class="py-20 flex flex-col items-center justify-center gap-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+            <i class="fa-solid fa-spinner fa-spin text-4xl text-emerald-600"></i>
+            <span class="text-base font-semibold text-slate-500">正在透過 Worker 連線高雄市開放資料...</span>
+        </div>
 
-      contentArea.classList.remove("hidden");
-    }
+        <!-- 錯誤狀態 -->
+        <div id="errorState" class="hidden bg-red-50 border border-red-200 rounded-2xl p-8 text-center max-w-xl mx-auto my-8">
+            <i class="fa-solid fa-circle-exclamation text-4xl text-red-500 mb-3"></i>
+            <h3 class="text-lg font-bold text-red-800">資料連線異常</h3>
+            <p id="errorMessage" class="text-sm text-red-600 mt-1.5 mb-5">無法取得圖書館資料。</p>
+            <button onclick="fetchData()" class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-sm transition-all">
+                重新載入
+            </button>
+        </div>
 
-    // 搜尋過濾功能
-    function handleSearch() {
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      if (!query) {
-        filteredDataList = [...rawDataList];
-      } else {
-        filteredDataList = rawDataList.filter(item => {
-          return Object.values(item || {}).some(val => 
-            String(val).toLowerCase().includes(query)
-          );
+        <!-- 主要資料呈現區 -->
+        <div id="contentArea" class="hidden">
+            <!-- 1. 圖書館卡片視圖 -->
+            <div id="cardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- 2. 圖書館表格視圖 (整體表格字體調大至 text-sm) -->
+            <div id="tableContainer" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold tracking-wider">
+                            <tr>
+                                <th class="py-3.5 px-4 w-16 text-center">序號</th>
+                                <th class="py-3.5 px-4">館舍名稱</th>
+                                <th class="py-3.5 px-4">電話</th>
+                                <th class="py-3.5 px-4">地址</th>
+                                <th class="py-3.5 px-4">開放時間</th>
+                                <th class="py-3.5 px-4">閉館時間</th>
+                                <th class="py-3.5 px-4 text-center">粉專</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 頁尾（由 site.js 自動從 partials/footer.html 填入） -->
+    <footer id="app-footer" class="text-center text-slate-400 text-sm mt-12 mb-6 no-print"></footer>
+
+    <!-- 核心腳本載入 -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="assets/site.min.js?v=202612071133"></script>
+
+    <!-- 圖書館專屬處理腳本 -->
+    <script>
+        const API_URL = "https://fancy-pine-1887.jhliao0408.workers.dev/";
+        let rawLibraries = [];
+        let filteredLibraries = [];
+        let selectedDistrict = "全部";
+        let viewMode = "cards";
+
+        window.addEventListener("DOMContentLoaded", () => {
+            // 同步將 Navbar 上的 Badge 替換為「高市圖書館」
+            setTimeout(() => {
+                $('#header-badge')
+                    .text('高市圖書館')
+                    .addClass('bg-emerald-600')
+                    .removeClass('bg-orange-600');
+            }, 600);
+
+            fetchData();
         });
-      }
-      updateStats();
-      render();
-    }
 
-    // 視圖切換
-    function setViewMode(mode) {
-      viewMode = mode;
-      const cardBtn = document.getElementById("viewCardBtn");
-      const tableBtn = document.getElementById("viewTableBtn");
-      const cardsContainer = document.getElementById("cardsContainer");
-      const tableContainer = document.getElementById("tableContainer");
+        async function fetchData() {
+            showLoading(true);
+            hideError();
 
-      if (mode === "cards") {
-        cardsContainer.classList.remove("hidden");
-        tableContainer.classList.add("hidden");
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error(`HTTP 錯誤碼: ${response.status}`);
+                
+                const json = await response.json();
+                
+                // 精確解析格式：json.Data 陣列
+                if (json && Array.isArray(json.Data)) {
+                    rawLibraries = json.Data;
+                } else if (Array.isArray(json)) {
+                    rawLibraries = json;
+                } else {
+                    rawLibraries = [];
+                }
 
-        cardBtn.className = "px-3 py-1.5 rounded-lg font-medium transition-all bg-white text-brand-600 shadow-xs";
-        tableBtn.className = "px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition-all";
-      } else {
-        cardsContainer.classList.add("hidden");
-        tableContainer.classList.remove("hidden");
+                buildDistrictPills();
+                applyFilter();
+            } catch (err) {
+                console.error("載入失敗:", err);
+                showError(err.message);
+            } finally {
+                showLoading(false);
+            }
+        }
 
-        tableBtn.className = "px-3 py-1.5 rounded-lg font-medium transition-all bg-white text-brand-600 shadow-xs";
-        cardBtn.className = "px-3 py-1.5 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition-all";
-      }
-    }
+        // 解析地址中的行政區並建立篩選標籤 (字型大小放大為 text-sm)
+        function buildDistrictPills() {
+            const districtSet = new Set();
+            rawLibraries.forEach(item => {
+                const match = (item["地址"] || "").match(/^(.{2,3}區)/);
+                if (match) districtSet.add(match[1].replace("高雄市", ""));
+            });
 
-    // 更新頂部資訊卡
-    function updateStats() {
-      document.getElementById("statTotal").textContent = rawDataList.length;
-      document.getElementById("statFiltered").textContent = filteredDataList.length;
+            const districts = ["全部", ...Array.from(districtSet)];
+            const container = document.getElementById("districtPills");
+            
+            container.innerHTML = districts.map(d => `
+                <button onclick="setDistrict('${d}')" id="pill-${d}" class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition-all text-sm ${
+                    d === selectedDistrict 
+                    ? 'bg-emerald-600 text-white font-bold shadow-xs' 
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }">
+                    ${d}
+                </button>
+            `).join("");
+        }
 
-      const sample = rawDataList[0] || {};
-      document.getElementById("statFields").textContent = Object.keys(sample).length;
+        function setDistrict(dist) {
+            selectedDistrict = dist;
+            buildDistrictPills();
+            applyFilter();
+        }
 
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('zh-TW', { hour12: false });
-      document.getElementById("statTime").textContent = timeStr;
-    }
+        function handleSearch() {
+            applyFilter();
+        }
 
-    function updateStatusBadge(isOnline) {
-      const badge = document.getElementById("statusBadge");
-      const dot = document.getElementById("statusDot");
-      const ping = document.getElementById("pingDot");
-      const text = document.getElementById("statusText");
+        function applyFilter() {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      badge.classList.remove("hidden");
-      if (isOnline) {
-        dot.className = "relative inline-flex rounded-full h-2 w-2 bg-emerald-500";
-        ping.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
-        text.textContent = "已連線至 Worker";
-      } else {
-        dot.className = "relative inline-flex rounded-full h-2 w-2 bg-rose-500";
-        ping.className = "hidden";
-        text.textContent = "連線異常";
-      }
-    }
+            filteredLibraries = rawLibraries.filter(item => {
+                const matchDistrict = selectedDistrict === "全部" || (item["地址"] || "").includes(selectedDistrict);
+                const matchQuery = !query || Object.values(item).some(val => String(val).toLowerCase().includes(query));
+                return matchDistrict && matchQuery;
+            });
 
-    // 匯出 CSV 功能
-    function exportCSV() {
-      if (!filteredDataList.length) {
-        alert("目前無資料可供匯出！");
-        return;
-      }
-      const allKeys = Array.from(new Set(filteredDataList.flatMap(item => Object.keys(item || {}))));
-      let csvContent = "\uFEFF" + allKeys.join(",") + "\n";
+            updateStats();
+            render();
+        }
 
-      filteredDataList.forEach(item => {
-        const row = allKeys.map(k => {
-          let val = item[k] !== undefined && item[k] !== null ? String(item[k]) : "";
-          return `"${val.replace(/"/g, '""')}"`;
-        });
-        csvContent += row.join(",") + "\n";
-      });
+        function render() {
+            const contentArea = document.getElementById("contentArea");
+            const cardsContainer = document.getElementById("cardsContainer");
+            const tableBody = document.getElementById("tableBody");
 
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `kcg-opendata-${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
+            if (filteredLibraries.length === 0) {
+                cardsContainer.innerHTML = `
+                    <div class="col-span-full py-20 text-center text-slate-400 bg-white rounded-2xl border border-slate-100">
+                        <i class="fa-solid fa-book-open text-5xl mb-4 text-slate-300"></i>
+                        <p class="text-base font-semibold">未找到符合條件的圖書館分館</p>
+                    </div>
+                `;
+                tableBody.innerHTML = `<tr><td colspan="7" class="py-16 text-center text-slate-400 text-base">查無資料</td></tr>`;
+                contentArea.classList.remove("hidden");
+                return;
+            }
 
-    function showLoading(show) {
-      document.getElementById("loadingState").classList.toggle("hidden", !show);
-      if (show) document.getElementById("contentArea").classList.add("hidden");
-    }
+            // 1. 渲染卡片 (字體全面放大一階：名稱 text-lg, 內容 text-sm, 開放時間 text-xs)
+            cardsContainer.innerHTML = filteredLibraries.map(lib => {
+                const fbLink = lib["FB"] && lib["FB"].startsWith("http") 
+                    ? `<a href="${escapeHtml(lib["FB"])}" target="_blank" class="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 font-semibold">
+                        <i class="fa-brands fa-facebook text-base"></i> 粉專
+                       </a>`
+                    : `<span class="text-xs text-slate-300">無粉專</span>`;
 
-    function showError(msg) {
-      document.getElementById("errorState").classList.remove("hidden");
-      document.getElementById("errorMessage").textContent = msg;
-    }
+                const phoneLink = lib["電話"] && lib["電話"] !== "X"
+                    ? `<a href="tel:07-${escapeHtml(lib["電話"]).split('、')[0]}" class="text-emerald-700 hover:underline font-mono font-bold">07-${escapeHtml(lib["電話"])}</a>`
+                    : `<span class="text-slate-400">未提供</span>`;
 
-    function hideError() {
-      document.getElementById("errorState").classList.add("hidden");
-    }
+                const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("高雄市立圖書館 " + (lib["館舍名稱"] || "") + " " + (lib["地址"] || ""))}`;
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        "'": '&#39;',
-        '"': '&quot;'
-      }[tag] || tag));
-    }
-  </script>
+                // 開放時間多行文字處理
+                const openHours = (lib["開放時間"] || "").replace(/\n/g, '<br>');
+
+                return `
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm lib-card-transition flex flex-col justify-between group">
+                        <div>
+                            <!-- 卡片頂部：編號、標籤與 FB -->
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-3 py-1 text-xs font-bold bg-emerald-50 text-emerald-700 rounded-md border border-emerald-100">
+                                        #${lib["Seq"] || "--"}
+                                    </span>
+                                    <span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-600 rounded-md">
+                                        閉館: ${escapeHtml(lib["閉館時間"] || "依規定")}
+                                    </span>
+                                </div>
+                                <div>${fbLink}</div>
+                            </div>
+
+                            <!-- 館名 (放大至 text-lg) -->
+                            <h3 class="font-bold text-slate-800 text-lg mb-4 group-hover:text-emerald-700 transition-colors flex items-center gap-2">
+                                <i class="fa-solid fa-book-bookmark text-emerald-600 text-base"></i>
+                                <span>${escapeHtml(lib["館舍名稱"] || "")}</span>
+                            </h3>
+
+                            <!-- 詳細資訊清單 (放大至 text-sm) -->
+                            <div class="bg-slate-50/70 p-4 rounded-xl space-y-3 text-sm">
+                                <!-- 電話 -->
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-500 font-medium"><i class="fa-solid fa-phone w-5 text-emerald-600"></i> 電話</span>
+                                    <span>${phoneLink}</span>
+                                </div>
+
+                                <!-- 地址 -->
+                                <div class="flex items-start justify-between gap-3">
+                                    <span class="text-slate-500 font-medium shrink-0"><i class="fa-solid fa-location-dot w-5 text-emerald-600"></i> 地址</span>
+                                    <a href="${mapUrl}" target="_blank" class="text-slate-700 hover:text-emerald-600 text-right truncate group/addr flex items-center gap-1">
+                                        <span class="truncate">${escapeHtml(lib["地址"] || "--")}</span>
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300 group-hover/addr:text-emerald-600"></i>
+                                    </a>
+                                </div>
+
+                                <!-- 開放時間 (小說明字體放大至 text-xs) -->
+                                <div class="pt-3 border-t border-slate-100">
+                                    <div class="text-slate-500 font-medium mb-1.5"><i class="fa-regular fa-clock w-5 text-emerald-600"></i> 開放時間:</div>
+                                    <div class="text-slate-600 text-xs leading-relaxed bg-white p-3 rounded-lg border border-slate-100 font-mono">
+                                        ${openHours || "無資料"}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 卡片底部一鍵導航按鈕 -->
+                        <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+                            <a href="${mapUrl}" target="_blank" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition-colors">
+                                <span>Google 地圖導航</span>
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // 2. 渲染表格 (放大至 text-sm)
+            tableBody.innerHTML = filteredLibraries.map(lib => {
+                const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("高雄市立圖書館 " + (lib["館舍名稱"] || "") + " " + (lib["地址"] || ""))}`;
+                const fbIcon = lib["FB"] && lib["FB"].startsWith("http")
+                    ? `<a href="${escapeHtml(lib["FB"])}" target="_blank" class="text-blue-600 hover:text-blue-800"><i class="fa-brands fa-facebook text-lg"></i></a>`
+                    : `<span class="text-slate-300">-</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors text-sm">
+                        <td class="py-3.5 px-4 text-center font-mono font-bold text-slate-400">${lib["Seq"] || "--"}</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(lib["館舍名稱"] || "")}</td>
+                        <td class="py-3.5 px-4 font-mono">${escapeHtml(lib["電話"] || "--")}</td>
+                        <td class="py-3.5 px-4">
+                            <a href="${mapUrl}" target="_blank" class="text-slate-600 hover:text-emerald-600 flex items-center gap-1.5">
+                                <span>${escapeHtml(lib["地址"] || "--")}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300"></i>
+                            </a>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs whitespace-pre-line text-slate-500 leading-normal">${escapeHtml(lib["開放時間"] || "--")}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-700">${escapeHtml(lib["閉館時間"] || "--")}</td>
+                        <td class="py-3.5 px-4 text-center">${fbIcon}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            contentArea.classList.remove("hidden");
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const cardBtn = document.getElementById("viewCardBtn");
+            const tableBtn = document.getElementById("viewTableBtn");
+            const cards = document.getElementById("cardsContainer");
+            const table = document.getElementById("tableContainer");
+
+            if (mode === "cards") {
+                cards.classList.remove("hidden");
+                table.classList.add("hidden");
+                cardBtn.className = "px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm";
+                tableBtn.className = "px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all";
+            } else {
+                cards.classList.add("hidden");
+                table.classList.remove("hidden");
+                tableBtn.className = "px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm";
+                cardBtn.className = "px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all";
+            }
+        }
+
+        function updateStats() {
+            document.getElementById("statTotal").textContent = rawLibraries.length;
+            document.getElementById("statFiltered").textContent = filteredLibraries.length;
+        }
+
+        function exportCSV() {
+            if (!filteredLibraries.length) return alert("無資料可匯出！");
+            const keys = ["Seq", "館舍名稱", "電話", "傳真", "地址", "EMAIL", "開放時間", "閉館時間", "FB"];
+            let csv = "\uFEFF" + keys.join(",") + "\n";
+
+            filteredLibraries.forEach(item => {
+                const row = keys.map(k => `"${String(item[k] || '').replace(/"/g, '""')}"`);
+                csv += row.join(",") + "\n";
+            });
+
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `高雄市立圖書館館舍名錄-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+        }
+
+        function showLoading(show) {
+            document.getElementById("loadingState").classList.toggle("hidden", !show);
+            if (show) document.getElementById("contentArea").classList.add("hidden");
+        }
+
+        function showError(msg) {
+            document.getElementById("errorState").classList.remove("hidden");
+            document.getElementById("errorMessage").textContent = msg;
+        }
+
+        function hideError() {
+            document.getElementById("errorState").classList.add("hidden");
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+    </script>
 </body>
+
 </html>
