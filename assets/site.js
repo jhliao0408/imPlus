@@ -46,6 +46,26 @@
         return String(value || '').trim().replace(/^\d+/, '').trim();
     }
 
+    function maskTeacherName(value) {
+        var cleanName = cleanPrefixedName(value);
+        if (!cleanName) {
+            return '';
+        }
+
+        var chars = Array.from(cleanName);
+        if (chars.length === 1) {
+            return '○';
+        }
+        if (chars.length === 2) {
+            chars[1] = '○';
+            return chars.join('');
+        }
+
+        var middleIndex = Math.floor(chars.length / 2);
+        chars[middleIndex] = '○';
+        return chars.join('');
+    }
+
     function selectInitialMonth(todayMonthKey) {
         var targetRadio = document.querySelector('input[name="month-group"][value="' + todayMonthKey + '"]');
         if (targetRadio) {
@@ -538,7 +558,7 @@
                                     time: course.time,
                                     name: course.name,
                                     room: course.room,
-                                    teacher: course.teacher.slice(0, -2) + '○○',
+                                    teacher: maskTeacherName(course.teacher),
                                     startVal: startTimeVal
                                 };
                             }
@@ -570,7 +590,7 @@
                         '</div>' +
                         '<div>' +
                         '<p class="text-[10px] font-bold text-slate-400 uppercase leading-none">講師</p>' +
-                        '<p class="text-slate-700 font-black mt-0.5">' + activeCourse.teacher.slice(0, -2) + '○○' + '</p>' +
+                        '<p class="text-slate-700 font-black mt-0.5">' + maskTeacherName(activeCourse.teacher) + '</p>' +
                         '</div>' +
                         '</div>' +
                         '<div class="flex items-center gap-2">' +
@@ -687,7 +707,7 @@
                     dayScheduleList.innerHTML = courses.map(function (c, index) {
                         var roomName = String(c.room || '').trim();
                         var isNonC501 = roomName.toUpperCase() !== 'C501' && roomName !== '';
-                        var cleanTeacher = cleanPrefixedName(c.teacher).slice(0, -2) + '○○' || '未安排';
+                        var cleanTeacher = maskTeacherName(c.teacher) || '未安排';
                         var cardBg = isNonC501 ? 'bg-amber-50/80 border-amber-300' : 'bg-emerald-50/40 border-emerald-100 hover:border-emerald-200';
                         var badgeColor = isNonC501 ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200';
                         var roomBadge = isNonC501
@@ -865,7 +885,7 @@
                                 if (lesson) {
                                     var roomName = String(lesson.room || '').trim();
                                     var isNonC501 = roomName.toUpperCase() !== 'C501' && roomName !== '';
-                                    var teacherName = cleanPrefixedName(lesson.teacher).slice(0, -2) + '○○';
+                                    var teacherName = maskTeacherName(lesson.teacher);
                                     rowsHtml +=
                                         '<td class="p-1 text-center transition-all ' + (isNonC501 ? 'bg-amber-50/80' : '') + '">' +
                                         '<div class="font-extrabold text-slate-800 text-[11px] leading-snug mb-0.5">' + lesson.name + '</div>' +
