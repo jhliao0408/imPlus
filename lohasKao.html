@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>樂活高雄 - 智慧行動生活+</title>
+    <meta name="description" content="智慧行動生活+ 樂活高雄生活資訊頁。">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://www.implus.tw/lohasKao.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:site_name" content="智慧行動生活+">
+    <meta property="og:title" content="樂活高雄 - 智慧行動生活+">
+    <meta property="og:description" content="智慧行動生活+ 樂活高雄生活資訊頁。">
+    <meta property="og:url" content="https://www.implus.tw/lohasKao.html">
+    <meta property="og:image" content="https://www.implus.tw/images/navLogo.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- 引入 Tailwind CSS 進行精美 UI 渲染 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/site.min.css?v=202612071133">
+</head>
+
+<body class="bg-slate-50 min-h-screen pb-12 page-lohas-kao">
+
+    <!-- 頂部導航與標題（與其他頁面一致：從 partials/header.html 載入） -->
+    <header id="app-header" class="relative bg-slate-900 text-white shadow-xl mb-8 overflow-hidden no-print"></header>
+
+    <!-- 主要內容區塊 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-800 flex items-center gap-3">
+                    <i class="fa-solid fa-life-ring text-emerald-600"></i>
+                    <span>樂活高雄</span>
+                </h2>
+                <p class="mt-2 text-slate-500 text-lg">探索高雄在地生活、交通與休閒資訊</p>
+            </div>
+
+            <div class="px-6 md:px-8 pb-6 md:pb-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <a href="location.html"
+                        class="group relative overflow-hidden rounded-2xl border border-emerald-100 bg-emerald-50/40 p-6 course-card-transition">
+                        <i class="fa-solid fa-map-location-dot absolute -right-4 -bottom-6 text-8xl text-emerald-600/[0.06]"></i>
+                        <div class="relative z-10 flex items-center gap-4">
+                            <span class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800 group-hover:text-emerald-700">分署位置與交通</h3>
+                                <p class="mt-1 text-sm text-slate-500">地址、地圖與大眾運輸資訊</p>
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="index.html"
+                        class="group relative overflow-hidden rounded-2xl border border-blue-100 bg-blue-50/40 p-6 course-card-transition">
+                        <i class="fa-solid fa-house absolute -right-4 -bottom-6 text-8xl text-blue-600/[0.06]"></i>
+                        <div class="relative z-10 flex items-center gap-4">
+                            <span class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-house"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800 group-hover:text-blue-700">返回智慧生活首頁</h3>
+                                <p class="mt-1 text-sm text-slate-500">課程、天氣與到站資訊</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 頁尾（與其他頁面一致：從 partials/footer.html 載入） -->
+    <footer id="app-footer" class="text-center text-slate-400 text-sm mt-12 mb-6 no-print"></footer>
+
+    <!-- jQuery 與共用腳本（與其他頁面一致） -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="assets/site.min.js?v=202612071133"></script>
+</body>
+
+</html>
