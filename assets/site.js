@@ -928,6 +928,15 @@
             badgeAddClass: 'bg-emerald-700',
             backgroundImages: HEADER_BG_IMAGES
         });
+    }
+
+    function initLohasKaoPage($) {
+        loadSharedLayout($, {
+            badgeText: '樂活高雄',
+            badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
+            badgeAddClass: 'bg-emerald-600',
+            backgroundImages: HEADER_BG_IMAGES
+        });
         initTrainBoard($, '#location-train-board-container');
     }
 
@@ -1121,7 +1130,8 @@
             'page-course': initCoursePage,
             'page-course-detail': initCourseDetailPage,
             'page-month': initMonthPage,
-            'page-location': initLocationPage
+            'page-location': initLocationPage,
+            'page-lohas-kao': initLohasKaoPage
         };
         var needsJQuery = Object.keys(jqueryPageInitializers).some(function (className) {
             return body.classList.contains(className);
