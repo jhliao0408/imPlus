@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>智慧行動生活+ | 高雄市圖書館館舍即時資訊</title>
+    <title>智慧行動生活+ | 高雄市圖書館查詢</title>
     <meta name="description" content="智慧行動生活+ 高雄市立圖書館各分館開放時間、電話、地址與即時資訊查詢。">
 
     <!-- 與原站一致的 CDN 與資源載入 -->
@@ -19,6 +19,26 @@
         .lib-card-transition:hover {
             transform: translateY(-4px);
             box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.18), 0 4px 6px -2px rgba(16, 185, 129, 0.05);
+        }
+        .lib-card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid hsl(var(--lib-card-hue), 42%, 87%);
+            background: linear-gradient(
+                145deg,
+                hsl(var(--lib-card-hue), 72%, 97%),
+                hsl(var(--lib-card-hue), 56%, 94%)
+            );
+        }
+        .lib-card-watermark {
+            position: absolute;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 0;
+            color: hsla(var(--lib-card-hue), 42%, 72%, 0.28);
+            font-size: 5rem;
+            line-height: 1;
+            pointer-events: none;
         }
     </style>
 </head>
@@ -145,8 +165,8 @@
             // 同步將 Navbar 上的 Badge 替換為「高市圖書館」
             setTimeout(() => {
                 $('#header-badge')
-                    .text('高市圖書館')
-                    .addClass('bg-emerald-600')
+                    .text('高雄市圖書館查詢')
+                    .addClass('bg-yellow-500')
                     .removeClass('bg-orange-600');
             }, 600);
 
@@ -244,8 +264,19 @@
                 return;
             }
 
+            const watermarkIcons = [
+                "fa-book-open",
+                "fa-book",
+                "fa-book-bookmark",
+                "fa-book-open-reader",
+                "fa-building-columns",
+                "fa-landmark"
+            ];
+
             // 1. 渲染卡片 (字體全面放大一階：名稱 text-lg, 內容 text-sm, 開放時間 text-xs)
-            cardsContainer.innerHTML = filteredLibraries.map(lib => {
+            cardsContainer.innerHTML = filteredLibraries.map((lib, index) => {
+                const hue = (index * 137.508) % 360;
+                const watermark = watermarkIcons[index % watermarkIcons.length];
                 const fbLink = lib["FB"] && lib["FB"].startsWith("http") 
                     ? `<a href="${escapeHtml(lib["FB"])}" target="_blank" class="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 font-semibold">
                         <i class="fa-brands fa-facebook text-base"></i> 粉專
@@ -262,8 +293,8 @@
                 const openHours = (lib["開放時間"] || "").replace(/\n/g, '<br>');
 
                 return `
-                    <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm lib-card-transition flex flex-col justify-between group">
-                        <div>
+                    <div class="lib-card rounded-2xl p-6 shadow-sm lib-card-transition flex flex-col justify-between group" style="--lib-card-hue: ${hue}">
+                        <div class="relative z-10">
                             <!-- 卡片頂部：編號、標籤與 FB -->
                             <div class="flex items-center justify-between mb-4">
                                 <div class="flex items-center gap-1.5">
@@ -296,7 +327,7 @@
                                     <span class="text-slate-500 font-medium shrink-0"><i class="fa-solid fa-location-dot w-5 text-emerald-600"></i> 地址</span>
                                     <a href="${mapUrl}" target="_blank" class="text-slate-700 hover:text-emerald-600 text-right truncate group/addr flex items-center gap-1">
                                         <span class="truncate">${escapeHtml(lib["地址"] || "--")}</span>
-                                        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300 group-hover/addr:text-emerald-600"></i>
+                                        <i class="fa-solid fa-map-pin text-xs text-red-500 group-hover/addr:text-red-700"></i>
                                     </a>
                                 </div>
 
@@ -310,13 +341,8 @@
                             </div>
                         </div>
 
-                        <!-- 卡片底部一鍵導航按鈕 -->
-                        <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
-                            <a href="${mapUrl}" target="_blank" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1 transition-colors">
-                                <span>Google 地圖導航</span>
-                                <i class="fa-solid fa-chevron-right text-xs"></i>
-                            </a>
-                        </div>
+                       
+                        <i class="fa-solid ${watermark} lib-card-watermark" aria-hidden="true"></i>
                     </div>
                 `;
             }).join("");
@@ -336,7 +362,7 @@
                         <td class="py-3.5 px-4">
                             <a href="${mapUrl}" target="_blank" class="text-slate-600 hover:text-emerald-600 flex items-center gap-1.5">
                                 <span>${escapeHtml(lib["地址"] || "--")}</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-300"></i>
+                                <i class="fa-solid fa-location-dot text-xs text-red-600"></i>
                             </a>
                         </td>
                         <td class="py-3.5 px-4 text-xs whitespace-pre-line text-slate-500 leading-normal">${escapeHtml(lib["開放時間"] || "--")}</td>
