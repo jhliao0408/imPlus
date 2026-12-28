@@ -9,3 +9,19 @@ https://data.kcg.gov.tw/DataSet/Detail/f4a70266-cfb6-42f9-87fa-6ed4606f4fea
 
 圖書館分館資訊
 https://data.kcg.gov.tw/Resource/789a13a6-a97b-4d4e-a650-c1ad0c246d5d
+
+
+海域遊憩景點開放資料
+https://data.kcg.gov.tw/Resource/d6b6db5d-e10d-4196-a82a-1d26bc390e23
+
+
+高雄觀光工廠名單
+https://data.kcg.gov.tw/Resource/051bd077-c051-4321-a88b-e9d513ef3508
+
+
+高雄活動
+https://tdx.transportdata.tw/api/tourism/service/odata/V2/Tourism/Event?%24filter=PostalAddress%2FCity%20eq%20%27%E9%AB%98%E9%9B%84%E5%B8%82%27
+
+
+高雄景點
+https://tdx.transportdata.tw/api/tourism/service/odata/V2/Tourism/Attraction?%24filter=PostalAddress%2FCity%20eq%20%27%E9%AB%98%E9%9B%84%E5%B8%82%27

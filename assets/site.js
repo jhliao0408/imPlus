@@ -950,14 +950,453 @@
         });
     }
 
-    function initLohasKaoPage($) {
+    function initActivityKaoPage($) {
         loadSharedLayout($, {
-            badgeText: '樂活高雄-高雄好好玩',
+            badgeText: '高雄近期活動',
             badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
             badgeAddClass: 'bg-yellow-500',
             backgroundImages: HEADER_BG_IMAGES
         });
-        //initTrainBoard($, '#location-train-board-container');
+        initKaohsiungEvents();
+    }
+
+    function initKaohsiungEvents() {
+        var apiUrl = 'https://sparkling-hill-47f8.jhliao0408.workers.dev/';
+        var loading = document.getElementById('events-loading');
+        var error = document.getElementById('events-error');
+        var errorMessage = document.getElementById('events-error-message');
+        var empty = document.getElementById('events-empty');
+        var grid = document.getElementById('events-grid');
+        var count = document.getElementById('events-count');
+        var retryButton = document.getElementById('events-retry');
+        var modal = document.getElementById('event-modal');
+        var modalDialog = document.getElementById('event-modal-dialog');
+        var modalContent = document.getElementById('event-modal-content');
+        var modalClose = document.getElementById('event-modal-close');
+        var modalBackdrop = document.getElementById('event-modal-backdrop');
+
+        if (!loading || !error || !errorMessage || !empty || !grid || !count || !retryButton ||
+            !modal || !modalDialog || !modalContent || !modalClose || !modalBackdrop) {
+            return;
+        }
+
+        var previousFocus = null;
+        var previousBodyOverflow = '';
+
+        function safeExternalUrl(value) {
+            if (typeof value !== 'string' || !/^https?:\/\//i.test(value.trim())) {
+                return '';
+            }
+            try {
+                return new URL(value).href;
+            } catch (urlError) {
+                return '';
+            }
+        }
+
+        function formatEventDate(value) {
+            var date = new Date(value);
+            if (!Number.isFinite(date.getTime())) {
+                return '';
+            }
+            return new Intl.DateTimeFormat('zh-TW', {
+                timeZone: 'Asia/Taipei',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).format(date);
+        }
+
+        function createTextElement(tagName, className, text) {
+            var element = document.createElement(tagName);
+            element.className = className;
+            element.textContent = text;
+            return element;
+        }
+
+        function buildMapUrl(event, addressText) {
+            var latitude = Number(event.PositionLat);
+            var longitude = Number(event.PositionLon);
+            var hasCoordinates = event.PositionLat !== null && event.PositionLat !== '' &&
+                event.PositionLon !== null && event.PositionLon !== '' &&
+                Number.isFinite(latitude) && Number.isFinite(longitude);
+            var query = hasCoordinates
+                ? latitude + ',' + longitude
+                : [event.EventName, addressText].filter(Boolean).join(' ');
+            return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+        }
+
+        function createActivityInfoRow(container, label) {
+            var row = document.createElement('div');
+            row.className = 'grid grid-cols-1 gap-1 border-b border-slate-100 py-3 last:border-0 sm:grid-cols-[8rem_1fr] sm:gap-3';
+            row.appendChild(createTextElement('span', 'text-sm font-semibold text-slate-500', label));
+            var value = document.createElement('div');
+            value.className = 'flex flex-wrap items-center gap-2 text-sm leading-relaxed text-slate-700';
+            row.appendChild(value);
+            container.appendChild(row);
+            return value;
+        }
+
+        function formatEventDateTime(value) {
+            var date = new Date(value);
+            if (!Number.isFinite(date.getTime())) {
+                return '';
+            }
+            return new Intl.DateTimeFormat('zh-TW', {
+                timeZone: 'Asia/Taipei',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            }).format(date);
+        }
+
+        function renderEventModal(event) {
+            modalContent.replaceChildren();
+            var content = document.createElement('div');
+            var images = Array.isArray(event.Images) ? event.Images : [];
+            var cover = images.find(function (image) {
+                return image && safeExternalUrl(image.URL);
+            });
+            if (cover) {
+                var coverImage = document.createElement('img');
+                coverImage.src = safeExternalUrl(cover.URL);
+                coverImage.alt = cover.Name || event.EventName;
+                coverImage.className = 'max-h-80 w-full bg-slate-100 object-cover';
+                content.appendChild(coverImage);
+            }
+
+            var details = document.createElement('div');
+            details.className = 'space-y-5 p-5 sm:p-6';
+
+            var title = createTextElement('h2', 'pr-10 text-2xl font-black leading-snug text-slate-900 sm:text-3xl', event.EventName);
+            title.id = 'event-modal-title';
+            details.appendChild(title);
+
+            if (event.Description) {
+                var description = document.createElement('section');
+                description.className = 'rounded-xl border border-slate-200 bg-white p-4 sm:p-5';
+                description.appendChild(createTextElement('h3', 'mb-2 border-b border-slate-100 pb-2 text-base font-bold text-slate-800', '活動介紹'));
+                description.appendChild(createTextElement('p', 'whitespace-pre-wrap text-sm leading-7 text-slate-700', event.Description));
+                details.appendChild(description);
+            }
+
+            var section = document.createElement('section');
+            section.className = 'rounded-xl border border-slate-200 bg-white p-4 sm:p-5';
+            section.appendChild(createTextElement('h3', 'mb-2 border-b border-slate-100 pb-2 text-base font-bold text-slate-800', '活動資訊'));
+
+            var eventTimes = [formatEventDateTime(event.StartDateTime), formatEventDateTime(event.EndDateTime)].filter(Boolean).join(' 至 ');
+            if (eventTimes) {
+                createActivityInfoRow(section, '活動時間').appendChild(document.createTextNode(eventTimes));
+            }
+
+            var address = event.PostalAddress || {};
+            var addressText = [address.City, address.Town, address.StreetAddress].filter(function (part, index, parts) {
+                return part && parts.indexOf(part) === index;
+            }).join('');
+            var addressRow = createActivityInfoRow(section, '地址');
+            addressRow.appendChild(document.createTextNode(addressText || '活動地點未提供'));
+
+            var mapLink = createTextElement('a', 'inline-flex items-center gap-1 font-semibold text-emerald-700 transition hover:text-emerald-800 hover:underline', '在 Google 地圖查看');
+            mapLink.href = buildMapUrl(event, addressText);
+            mapLink.target = '_blank';
+            mapLink.rel = 'noopener noreferrer';
+            var mapIcon = document.createElement('i');
+            mapIcon.className = 'fa-solid fa-map-location-dot';
+            mapIcon.setAttribute('aria-hidden', 'true');
+            mapLink.prepend(mapIcon);
+            addressRow.appendChild(mapLink);
+
+            if (Array.isArray(event.Telephones)) {
+                var telephones = event.Telephones.filter(function (phone) {
+                    return phone && phone.Tel;
+                });
+                if (telephones.length) {
+                    var phoneRow = createActivityInfoRow(section, '電話');
+                    telephones.forEach(function (phone, index) {
+                        if (index) {
+                            phoneRow.appendChild(document.createTextNode('、'));
+                        }
+                        var number = String(phone.Tel);
+                        var telephone = createTextElement('a', 'font-semibold text-slate-700 hover:underline', number + (phone.Ext ? ' 分機 ' + phone.Ext : ''));
+                        telephone.href = 'tel:' + number.replace(/[^\d+]/g, '');
+                        phoneRow.appendChild(telephone);
+                    });
+                }
+            }
+
+            var officialUrl = safeExternalUrl(event.WebsiteUrl);
+            if (officialUrl) {
+                var officialRow = createActivityInfoRow(section, '官方介紹');
+                var officialLink = createTextElement('a', 'inline-flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-2 font-bold text-white transition hover:bg-rose-700', '前往官方介紹網頁');
+                officialLink.href = officialUrl;
+                officialLink.target = '_blank';
+                officialLink.rel = 'noopener noreferrer';
+                officialLink.appendChild(document.createElement('i')).className = 'fa-solid fa-arrow-up-right-from-square text-xs';
+                officialRow.appendChild(officialLink);
+            }
+
+            details.appendChild(section);
+            content.appendChild(details);
+            modalContent.appendChild(content);
+        }
+
+        function openEventModal(event, trigger) {
+            previousFocus = trigger;
+            previousBodyOverflow = document.body.style.overflow;
+            renderEventModal(event);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            modalClose.focus();
+        }
+
+        function closeEventModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = previousBodyOverflow;
+            if (previousFocus) {
+                previousFocus.focus();
+                previousFocus = null;
+            }
+        }
+
+        modalClose.addEventListener('click', closeEventModal);
+        modalBackdrop.addEventListener('click', closeEventModal);
+        document.addEventListener('keydown', function (event) {
+            if (modal.classList.contains('hidden')) {
+                return;
+            }
+            if (event.key === 'Escape') {
+                closeEventModal();
+                return;
+            }
+            if (event.key === 'Tab') {
+                var focusable = modalDialog.querySelectorAll('a[href], button:not([disabled])');
+                if (!focusable.length) {
+                    event.preventDefault();
+                    modalDialog.focus();
+                } else if (event.shiftKey && document.activeElement === focusable[0]) {
+                    event.preventDefault();
+                    focusable[focusable.length - 1].focus();
+                } else if (!event.shiftKey && document.activeElement === focusable[focusable.length - 1]) {
+                    event.preventDefault();
+                    focusable[0].focus();
+                }
+            }
+        });
+
+        function addOneMonth(date) {
+            var oneMonthLater = new Date(date);
+            var day = oneMonthLater.getDate();
+            oneMonthLater.setDate(1);
+            oneMonthLater.setMonth(oneMonthLater.getMonth() + 1);
+            var lastDayOfMonth = new Date(
+                oneMonthLater.getFullYear(),
+                oneMonthLater.getMonth() + 1,
+                0
+            ).getDate();
+            oneMonthLater.setDate(Math.min(day, lastDayOfMonth));
+            return oneMonthLater;
+        }
+
+        function createEventCard(event, now, oneMonthFromNow) {
+            var card = document.createElement('article');
+            card.className = 'flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-500';
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-haspopup', 'dialog');
+            card.setAttribute('aria-label', '查看活動詳細資訊：' + event.EventName);
+
+            var imageUrl = '';
+            if (Array.isArray(event.Images) && event.Images.length) {
+                imageUrl = safeExternalUrl(event.Images[0].URL);
+            }
+
+            if (imageUrl) {
+                var image = document.createElement('img');
+                image.src = imageUrl;
+                image.alt = event.Images[0].Name || event.EventName;
+                image.loading = 'lazy';
+                image.className = 'h-48 w-full object-cover';
+                card.appendChild(image);
+            } else {
+                var imagePlaceholder = document.createElement('div');
+                imagePlaceholder.className = 'flex h-48 items-center justify-center bg-gradient-to-br from-emerald-100 via-teal-50 to-cyan-100 text-emerald-600';
+                imagePlaceholder.innerHTML = '<i class="fa-solid fa-calendar-days text-5xl" aria-hidden="true"></i>';
+                card.appendChild(imagePlaceholder);
+            }
+
+            var content = document.createElement('div');
+            content.className = 'flex flex-1 flex-col p-5';
+
+            var startDate = new Date(event.StartDateTime);
+            var endDate = new Date(event.EndDateTime);
+            var isOngoing = startDate <= now;
+            var isStartingSoon = !isOngoing && startDate <= oneMonthFromNow;
+            var statusText = isOngoing ? '進行中' : (isStartingSoon ? '即將開始' : '尚未開始');
+            var statusClass = isOngoing
+                ? 'bg-emerald-100 text-emerald-700'
+                : (isStartingSoon ? 'bg-amber-100 text-amber-700' : 'bg-sky-100 text-sky-700');
+            var badge = createTextElement(
+                'span',
+                'inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-bold ' +
+                    statusClass,
+                statusText
+            );
+            content.appendChild(badge);
+
+            var title = createTextElement('h3', 'mt-3 text-lg font-bold leading-snug text-slate-800', event.EventName);
+            content.appendChild(title);
+
+            var dateText = formatEventDate(event.StartDateTime);
+            var endDateText = formatEventDate(event.EndDateTime);
+            if (dateText && endDateText && dateText !== endDateText) {
+                dateText += ' - ' + endDateText;
+            }
+            var date = createTextElement('p', 'mt-3 flex items-start gap-2 text-sm font-semibold text-slate-600', dateText || '活動日期未提供');
+            var dateIcon = document.createElement('i');
+            dateIcon.className = 'fa-regular fa-calendar mt-0.5 text-emerald-600';
+            dateIcon.setAttribute('aria-hidden', 'true');
+            date.prepend(dateIcon);
+            content.appendChild(date);
+
+            var address = event.PostalAddress || {};
+            var addressText = [address.City, address.Town, address.StreetAddress].filter(function (part, index, parts) {
+                return part && parts.indexOf(part) === index;
+            }).join('');
+            var mapUrl = buildMapUrl(event, addressText);
+            var location = document.createElement('div');
+            location.className = 'mt-2 flex items-start gap-2 text-sm text-slate-600';
+            location.appendChild(createTextElement('span', 'min-w-0 break-words', addressText || '活動地點未提供'));
+            var mapLink = createTextElement('a', 'inline-flex shrink-0 items-center justify-center rounded p-1 text-emerald-600 transition hover:bg-emerald-50 hover:text-emerald-700', '');
+            mapLink.href = mapUrl;
+            mapLink.target = '_blank';
+            mapLink.rel = 'noopener noreferrer';
+            mapLink.setAttribute('aria-label', '在 Google 地圖查看' + (addressText || event.EventName));
+            mapLink.title = '在 Google 地圖查看';
+            var mapIcon = document.createElement('i');
+            mapIcon.className = 'fa-solid fa-map-location-dot';
+            mapIcon.setAttribute('aria-hidden', 'true');
+            mapLink.appendChild(mapIcon);
+            location.appendChild(mapLink);
+            content.appendChild(location);
+
+            if (event.Description) {
+                content.appendChild(createTextElement('p', 'mt-3 line-clamp-3 text-sm leading-relaxed text-slate-500', event.Description));
+            }
+
+            var feeText = typeof event.FeeInfo === 'string' ? event.FeeInfo.trim() : '';
+            var officialUrl = safeExternalUrl(event.WebsiteUrl);
+            if (feeText || officialUrl) {
+                var footer = document.createElement('div');
+                footer.className = 'mt-auto flex items-center gap-3 border-t border-slate-100 pt-4' +
+                    (feeText && officialUrl ? ' justify-between' : (officialUrl ? ' justify-end' : ''));
+                if (feeText) {
+                    footer.appendChild(createTextElement('span', 'text-xs font-medium text-slate-500', feeText));
+                }
+                if (officialUrl) {
+                    var link = createTextElement(
+                        'a',
+                        'inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-rose-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-rose-700',
+                        '前往官方介紹網頁'
+                    );
+                    link.href = officialUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.appendChild(document.createElement('i')).className = 'fa-solid fa-arrow-up-right-from-square text-xs';
+                    footer.appendChild(link);
+                }
+                content.appendChild(footer);
+            }
+            card.appendChild(content);
+            card.addEventListener('click', function (clickEvent) {
+                if (clickEvent.target.closest('a, button')) {
+                    return;
+                }
+                openEventModal(event, card);
+            });
+            card.addEventListener('keydown', function (keyEvent) {
+                if (keyEvent.target.closest('a, button')) {
+                    return;
+                }
+                if (keyEvent.key === 'Enter' || keyEvent.key === ' ') {
+                    keyEvent.preventDefault();
+                    openEventModal(event, card);
+                }
+            });
+            return card;
+        }
+
+        function loadEvents() {
+            loading.classList.remove('hidden');
+            error.classList.add('hidden');
+            empty.classList.add('hidden');
+            grid.classList.add('hidden');
+            grid.replaceChildren();
+            count.textContent = '活動載入中';
+
+            fetch(apiUrl)
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function (data) {
+                    if (!data || !Array.isArray(data.value)) {
+                        throw new Error('活動資料格式不正確');
+                    }
+
+                    var now = new Date();
+                    var oneMonthFromNow = addOneMonth(now);
+                    var upcomingEvents = data.value.filter(function (event) {
+                        var endDate = new Date(event.EndDateTime);
+                        return event.EventName && Number.isFinite(endDate.getTime()) &&
+                            endDate >= now && event.EventStatus !== 'EventCancelled';
+                    });
+                    upcomingEvents.sort(function (a, b) {
+                        var aStart = new Date(a.StartDateTime);
+                        var bStart = new Date(b.StartDateTime);
+                        var aOngoing = aStart <= now;
+                        var bOngoing = bStart <= now;
+                        if (aOngoing !== bOngoing) {
+                            return aOngoing ? -1 : 1;
+                        }
+                        if (aOngoing) {
+                            return new Date(a.EndDateTime) - new Date(b.EndDateTime);
+                        }
+                        return aStart - bStart;
+                    });
+
+                    loading.classList.add('hidden');
+                    count.textContent = "共" + upcomingEvents.length + ' 場近期活動';
+                    if (!upcomingEvents.length) {
+                        empty.classList.remove('hidden');
+                        return;
+                    }
+
+                    var cards = document.createDocumentFragment();
+                    upcomingEvents.forEach(function (event) {
+                        cards.appendChild(createEventCard(event, now, oneMonthFromNow));
+                    });
+                    grid.appendChild(cards);
+                    grid.classList.remove('hidden');
+                })
+                .catch(function (loadError) {
+                    console.error('高雄活動載入失敗:', loadError);
+                    loading.classList.add('hidden');
+                    errorMessage.textContent = '活動資料載入失敗，請稍後再試。';
+                    error.classList.remove('hidden');
+                    count.textContent = '活動載入失敗';
+                });
+        }
+
+        retryButton.addEventListener('click', loadEvents);
+        loadEvents();
     }
     function initMRTPage($) {
         loadSharedLayout($, {
@@ -1475,7 +1914,7 @@
             'page-course-detail': initCourseDetailPage,
             'page-month': initMonthPage,
             'page-location': initLocationPage,
-            'page-lohas-kao': initLohasKaoPage,
+            'page-activity-kao': initActivityKaoPage,
             'page-mrt': initMRTPage,
             'page-library': initLibraryPage
         };
