@@ -462,6 +462,17 @@
             };
         }
 
+        function getWeatherEmoji(weatherText, isNight) {
+            weatherText = weatherText || '';
+            if (weatherText.includes('雷')) return '⛈️';
+            if (weatherText.includes('雨')) return '🌧️';
+            if (weatherText.includes('陰')) return '☁️';
+            if (weatherText.includes('多雲') && weatherText.includes('晴')) return isNight ? '🌙' : '⛅';
+            if (weatherText.includes('多雲')) return '⛅';
+            if (weatherText.includes('晴')) return isNight ? '🌙' : '☀️';
+            return isNight ? '🌙' : '🌤️';
+        }
+
         function formatObsTime(dateTimeStr) {
             try {
                 var date = new Date(dateTimeStr);
@@ -501,6 +512,8 @@
                         var lowTemp = parseFloat(station.WeatherElement.DailyExtreme.DailyLow.TemperatureInfo.AirTemperature).toFixed(1);
                         var obsTimeFormatted = formatObsTime(station.ObsTime.DateTime);
                         var theme = getWeatherTheme(weatherText);
+                        var observationDate = new Date(station.ObsTime.DateTime);
+                        var isNight = observationDate.getHours() >= 18 || observationDate.getHours() < 6;
 
                         $('#display-location').text(countyName + townName + ' - 即時氣象');
                         $('#info-temp').text(currentTemp);
@@ -508,7 +521,7 @@
                         $('#info-high').text(highTemp + '°C');
                         $('#info-low').text(lowTemp + '°C');
                         $('#weather-update-time').html('<i class="fa-solid fa-clock mr-1 text-slate-400"></i>更新時間：' + obsTimeFormatted);
-                        $('#info-icon').html(theme.icon);
+                        $('#info-icon').text(getWeatherEmoji(weatherText, isNight));
                         $('#weather-bg-icon').html(theme.icon);
                         $('#card-weather').removeClass('border-slate-200/80').addClass(theme.bgClass);
                         $('#weather-loading').addClass('hidden');
@@ -958,6 +971,15 @@
             backgroundImages: HEADER_BG_IMAGES
         });
         initKaohsiungEvents();
+    }
+
+    function initWeatherKaoPage($) {
+        loadSharedLayout($, {
+            badgeText: '高雄市一週天氣預報',
+            badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
+            badgeAddClass: 'bg-yellow-500',
+            backgroundImages: HEADER_BG_IMAGES
+        });
     }
 
     function initKaohsiungEvents() {
@@ -1915,6 +1937,7 @@
             'page-month': initMonthPage,
             'page-location': initLocationPage,
             'page-activity-kao': initActivityKaoPage,
+            'page-weather-kao': initWeatherKaoPage,
             'page-mrt': initMRTPage,
             'page-library': initLibraryPage
         };
