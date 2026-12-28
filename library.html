@@ -10,40 +10,11 @@
     <!-- 與原站一致的 CDN 與資源載入 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="assets/site.min.css?v=202612071133">
+    <link rel="stylesheet" href="assets/site.min.css?v=202612280909">
 
-    <style>
-        .lib-card-transition {
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .lib-card-transition:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.18), 0 4px 6px -2px rgba(16, 185, 129, 0.05);
-        }
-        .lib-card {
-            position: relative;
-            overflow: hidden;
-            border: 1px solid hsl(var(--lib-card-hue), 42%, 87%);
-            background: linear-gradient(
-                145deg,
-                hsl(var(--lib-card-hue), 72%, 97%),
-                hsl(var(--lib-card-hue), 56%, 94%)
-            );
-        }
-        .lib-card-watermark {
-            position: absolute;
-            right: 1rem;
-            bottom: 1rem;
-            z-index: 0;
-            color: hsla(var(--lib-card-hue), 42%, 72%, 0.28);
-            font-size: 5rem;
-            line-height: 1;
-            pointer-events: none;
-        }
-    </style>
 </head>
 
-<body class="bg-slate-50 min-h-screen pb-12 page-course">
+<body class="bg-slate-50 min-h-screen pb-12 page-library">
 
     <!-- 頂部導航與動態橫幅（由 site.js 自動從 partials/header.html 填入） -->
     <header id="app-header" class="relative bg-slate-900 text-white shadow-xl mb-8 overflow-hidden no-print"></header>
@@ -62,7 +33,6 @@
                         type="text" 
                         id="searchInput" 
                         placeholder="搜尋館名、行政區、路名、電話..." 
-                        oninput="handleSearch()"
                         class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
                     >
                 </div>
@@ -78,16 +48,16 @@
 
                     <!-- 視圖切換 -->
                     <div class="bg-slate-100 p-1.5 rounded-xl flex items-center gap-1.5 border border-slate-200 text-sm">
-                        <button id="viewCardBtn" onclick="setViewMode('cards')" class="px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm">
+                        <button id="viewCardBtn" class="px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm">
                             <i class="fa-solid fa-grip mr-1"></i> 卡片
                         </button>
-                        <button id="viewTableBtn" onclick="setViewMode('table')" class="px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all">
+                        <button id="viewTableBtn" class="px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all">
                             <i class="fa-solid fa-table-list mr-1"></i> 表格
                         </button>
                     </div>
 
                     <!-- 匯出 CSV -->
-                    <button onclick="exportCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                    <button id="exportCsvBtn" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5">
                         <i class="fa-solid fa-file-arrow-down text-base"></i>
                         <span>匯出</span>
                     </button>
@@ -113,7 +83,7 @@
             <i class="fa-solid fa-circle-exclamation text-4xl text-red-500 mb-3"></i>
             <h3 class="text-lg font-bold text-red-800">資料連線異常</h3>
             <p id="errorMessage" class="text-sm text-red-600 mt-1.5 mb-5">無法取得圖書館資料。</p>
-            <button onclick="fetchData()" class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-sm transition-all">
+            <button id="retryFetchBtn" class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-sm transition-all">
                 重新載入
             </button>
         </div>
@@ -151,297 +121,7 @@
 
     <!-- 核心腳本載入 -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="assets/site.min.js?v=202612071133"></script>
-
-    <!-- 圖書館專屬處理腳本 -->
-    <script>
-        const API_URL = "https://fancy-pine-1887.jhliao0408.workers.dev/";
-        let rawLibraries = [];
-        let filteredLibraries = [];
-        let selectedDistrict = "全部";
-        let viewMode = "cards";
-
-        window.addEventListener("DOMContentLoaded", () => {
-            // 同步將 Navbar 上的 Badge 替換為「高市圖書館」
-            setTimeout(() => {
-                $('#header-badge')
-                    .text('高雄市圖書館查詢')
-                    .addClass('bg-yellow-500')
-                    .removeClass('bg-orange-600');
-            }, 600);
-
-            fetchData();
-        });
-
-        async function fetchData() {
-            showLoading(true);
-            hideError();
-
-            try {
-                const response = await fetch(API_URL);
-                if (!response.ok) throw new Error(`HTTP 錯誤碼: ${response.status}`);
-                
-                const json = await response.json();
-                
-                // 精確解析格式：json.Data 陣列
-                if (json && Array.isArray(json.Data)) {
-                    rawLibraries = json.Data;
-                } else if (Array.isArray(json)) {
-                    rawLibraries = json;
-                } else {
-                    rawLibraries = [];
-                }
-
-                buildDistrictPills();
-                applyFilter();
-            } catch (err) {
-                console.error("載入失敗:", err);
-                showError(err.message);
-            } finally {
-                showLoading(false);
-            }
-        }
-
-        // 解析地址中的行政區並建立篩選標籤 (字型大小放大為 text-sm)
-        function buildDistrictPills() {
-            const districtSet = new Set();
-            rawLibraries.forEach(item => {
-                const match = (item["地址"] || "").match(/^(.{2,3}區)/);
-                if (match) districtSet.add(match[1].replace("高雄市", ""));
-            });
-
-            const districts = ["全部", ...Array.from(districtSet)];
-            const container = document.getElementById("districtPills");
-            
-            container.innerHTML = districts.map(d => `
-                <button onclick="setDistrict('${d}')" id="pill-${d}" class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition-all text-sm ${
-                    d === selectedDistrict 
-                    ? 'bg-emerald-600 text-white font-bold shadow-xs' 
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }">
-                    ${d}
-                </button>
-            `).join("");
-        }
-
-        function setDistrict(dist) {
-            selectedDistrict = dist;
-            buildDistrictPills();
-            applyFilter();
-        }
-
-        function handleSearch() {
-            applyFilter();
-        }
-
-        function applyFilter() {
-            const query = document.getElementById("searchInput").value.trim().toLowerCase();
-
-            filteredLibraries = rawLibraries.filter(item => {
-                const matchDistrict = selectedDistrict === "全部" || (item["地址"] || "").includes(selectedDistrict);
-                const matchQuery = !query || Object.values(item).some(val => String(val).toLowerCase().includes(query));
-                return matchDistrict && matchQuery;
-            });
-
-            updateStats();
-            render();
-        }
-
-        function render() {
-            const contentArea = document.getElementById("contentArea");
-            const cardsContainer = document.getElementById("cardsContainer");
-            const tableBody = document.getElementById("tableBody");
-
-            if (filteredLibraries.length === 0) {
-                cardsContainer.innerHTML = `
-                    <div class="col-span-full py-20 text-center text-slate-400 bg-white rounded-2xl border border-slate-100">
-                        <i class="fa-solid fa-book-open text-5xl mb-4 text-slate-300"></i>
-                        <p class="text-base font-semibold">未找到符合條件的圖書館分館</p>
-                    </div>
-                `;
-                tableBody.innerHTML = `<tr><td colspan="7" class="py-16 text-center text-slate-400 text-base">查無資料</td></tr>`;
-                contentArea.classList.remove("hidden");
-                return;
-            }
-
-            const watermarkIcons = [
-                "fa-book-open",
-                "fa-book",
-                "fa-book-bookmark",
-                "fa-book-open-reader",
-                "fa-building-columns",
-                "fa-landmark"
-            ];
-
-            // 1. 渲染卡片 (字體全面放大一階：名稱 text-lg, 內容 text-sm, 開放時間 text-xs)
-            cardsContainer.innerHTML = filteredLibraries.map((lib, index) => {
-                const hue = (index * 137.508) % 360;
-                const watermark = watermarkIcons[index % watermarkIcons.length];
-                const fbLink = lib["FB"] && lib["FB"].startsWith("http") 
-                    ? `<a href="${escapeHtml(lib["FB"])}" target="_blank" class="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 font-semibold">
-                        <i class="fa-brands fa-facebook text-base"></i> 粉專
-                       </a>`
-                    : `<span class="text-xs text-slate-300">無粉專</span>`;
-
-                const phoneLink = lib["電話"] && lib["電話"] !== "X"
-                    ? `<a href="tel:07-${escapeHtml(lib["電話"]).split('、')[0]}" class="text-emerald-700 hover:underline font-mono font-bold">07-${escapeHtml(lib["電話"])}</a>`
-                    : `<span class="text-slate-400">未提供</span>`;
-
-                const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("高雄市立圖書館 " + (lib["館舍名稱"] || "") + " " + (lib["地址"] || ""))}`;
-
-                // 開放時間多行文字處理
-                const openHours = (lib["開放時間"] || "").replace(/\n/g, '<br>');
-
-                return `
-                    <div class="lib-card rounded-2xl p-6 shadow-sm lib-card-transition flex flex-col justify-between group" style="--lib-card-hue: ${hue}">
-                        <div class="relative z-10">
-                            <!-- 卡片頂部：編號、標籤與 FB -->
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="px-3 py-1 text-xs font-bold bg-emerald-50 text-emerald-700 rounded-md border border-emerald-100">
-                                        #${lib["Seq"] || "--"}
-                                    </span>
-                                    <span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-600 rounded-md">
-                                        閉館: ${escapeHtml(lib["閉館時間"] || "依規定")}
-                                    </span>
-                                </div>
-                                <div>${fbLink}</div>
-                            </div>
-
-                            <!-- 館名 (放大至 text-lg) -->
-                            <h3 class="font-bold text-slate-800 text-lg mb-4 group-hover:text-emerald-700 transition-colors flex items-center gap-2">
-                                <i class="fa-solid fa-book-bookmark text-emerald-600 text-base"></i>
-                                <span>${escapeHtml(lib["館舍名稱"] || "")}</span>
-                            </h3>
-
-                            <!-- 詳細資訊清單 (放大至 text-sm) -->
-                            <div class="bg-slate-50/70 p-4 rounded-xl space-y-3 text-sm">
-                                <!-- 電話 -->
-                                <div class="flex items-center justify-between">
-                                    <span class="text-slate-500 font-medium"><i class="fa-solid fa-phone w-5 text-emerald-600"></i> 電話</span>
-                                    <span>${phoneLink}</span>
-                                </div>
-
-                                <!-- 地址 -->
-                                <div class="flex items-start justify-between gap-3">
-                                    <span class="text-slate-500 font-medium shrink-0"><i class="fa-solid fa-location-dot w-5 text-emerald-600"></i> 地址</span>
-                                    <a href="${mapUrl}" target="_blank" class="text-slate-700 hover:text-emerald-600 text-right truncate group/addr flex items-center gap-1">
-                                        <span class="truncate">${escapeHtml(lib["地址"] || "--")}</span>
-                                        <i class="fa-solid fa-map-pin text-xs text-red-500 group-hover/addr:text-red-700"></i>
-                                    </a>
-                                </div>
-
-                                <!-- 開放時間 (小說明字體放大至 text-xs) -->
-                                <div class="pt-3 border-t border-slate-100">
-                                    <div class="text-slate-500 font-medium mb-1.5"><i class="fa-regular fa-clock w-5 text-emerald-600"></i> 開放時間:</div>
-                                    <div class="text-slate-600 text-xs leading-relaxed bg-white p-3 rounded-lg border border-slate-100 font-mono">
-                                        ${openHours || "無資料"}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                       
-                        <i class="fa-solid ${watermark} lib-card-watermark" aria-hidden="true"></i>
-                    </div>
-                `;
-            }).join("");
-
-            // 2. 渲染表格 (放大至 text-sm)
-            tableBody.innerHTML = filteredLibraries.map(lib => {
-                const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("高雄市立圖書館 " + (lib["館舍名稱"] || "") + " " + (lib["地址"] || ""))}`;
-                const fbIcon = lib["FB"] && lib["FB"].startsWith("http")
-                    ? `<a href="${escapeHtml(lib["FB"])}" target="_blank" class="text-blue-600 hover:text-blue-800"><i class="fa-brands fa-facebook text-lg"></i></a>`
-                    : `<span class="text-slate-300">-</span>`;
-
-                return `
-                    <tr class="hover:bg-slate-50 transition-colors text-sm">
-                        <td class="py-3.5 px-4 text-center font-mono font-bold text-slate-400">${lib["Seq"] || "--"}</td>
-                        <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(lib["館舍名稱"] || "")}</td>
-                        <td class="py-3.5 px-4 font-mono">${escapeHtml(lib["電話"] || "--")}</td>
-                        <td class="py-3.5 px-4">
-                            <a href="${mapUrl}" target="_blank" class="text-slate-600 hover:text-emerald-600 flex items-center gap-1.5">
-                                <span>${escapeHtml(lib["地址"] || "--")}</span>
-                                <i class="fa-solid fa-location-dot text-xs text-red-600"></i>
-                            </a>
-                        </td>
-                        <td class="py-3.5 px-4 text-xs whitespace-pre-line text-slate-500 leading-normal">${escapeHtml(lib["開放時間"] || "--")}</td>
-                        <td class="py-3.5 px-4 font-semibold text-slate-700">${escapeHtml(lib["閉館時間"] || "--")}</td>
-                        <td class="py-3.5 px-4 text-center">${fbIcon}</td>
-                    </tr>
-                `;
-            }).join("");
-
-            contentArea.classList.remove("hidden");
-        }
-
-        function setViewMode(mode) {
-            viewMode = mode;
-            const cardBtn = document.getElementById("viewCardBtn");
-            const tableBtn = document.getElementById("viewTableBtn");
-            const cards = document.getElementById("cardsContainer");
-            const table = document.getElementById("tableContainer");
-
-            if (mode === "cards") {
-                cards.classList.remove("hidden");
-                table.classList.add("hidden");
-                cardBtn.className = "px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm";
-                tableBtn.className = "px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all";
-            } else {
-                cards.classList.add("hidden");
-                table.classList.remove("hidden");
-                tableBtn.className = "px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm";
-                cardBtn.className = "px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all";
-            }
-        }
-
-        function updateStats() {
-            document.getElementById("statTotal").textContent = rawLibraries.length;
-            document.getElementById("statFiltered").textContent = filteredLibraries.length;
-        }
-
-        function exportCSV() {
-            if (!filteredLibraries.length) return alert("無資料可匯出！");
-            const keys = ["Seq", "館舍名稱", "電話", "傳真", "地址", "EMAIL", "開放時間", "閉館時間", "FB"];
-            let csv = "\uFEFF" + keys.join(",") + "\n";
-
-            filteredLibraries.forEach(item => {
-                const row = keys.map(k => `"${String(item[k] || '').replace(/"/g, '""')}"`);
-                csv += row.join(",") + "\n";
-            });
-
-            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `高雄市立圖書館館舍名錄-${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-        }
-
-        function showLoading(show) {
-            document.getElementById("loadingState").classList.toggle("hidden", !show);
-            if (show) document.getElementById("contentArea").classList.add("hidden");
-        }
-
-        function showError(msg) {
-            document.getElementById("errorState").classList.remove("hidden");
-            document.getElementById("errorMessage").textContent = msg;
-        }
-
-        function hideError() {
-            document.getElementById("errorState").classList.add("hidden");
-        }
-
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag] || tag));
-        }
-    </script>
+    <script src="assets/site.min.js?v=202612280909"></script>
 </body>
 
 </html>

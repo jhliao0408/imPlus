@@ -952,12 +952,336 @@
 
     function initLohasKaoPage($) {
         loadSharedLayout($, {
-            badgeText: '樂活高雄',
+            badgeText: '樂活高雄-高雄好好玩',
             badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
-            badgeAddClass: 'bg-emerald-600',
+            badgeAddClass: 'bg-yellow-500',
+            backgroundImages: HEADER_BG_IMAGES
+        });
+        //initTrainBoard($, '#location-train-board-container');
+    }
+    function initMRTPage($) {
+        loadSharedLayout($, {
+            badgeText: '高雄捷運輕軌系統圖',
+            badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
+            badgeAddClass: 'bg-yellow-500',
             backgroundImages: HEADER_BG_IMAGES
         });
         initTrainBoard($, '#location-train-board-container');
+    }
+
+    function initLibraryPage($) {
+        loadSharedLayout($, {
+            badgeText: '高雄市圖書館查詢',
+            badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
+            badgeAddClass: 'bg-yellow-500',
+            backgroundImages: HEADER_BG_IMAGES
+        });
+
+        var API_URL = 'https://fancy-pine-1887.jhliao0408.workers.dev/';
+        var rawLibraries = [];
+        var filteredLibraries = [];
+        var selectedDistrict = '全部';
+        var viewMode = 'cards';
+
+        var searchInput = document.getElementById('searchInput');
+        var districtPills = document.getElementById('districtPills');
+        var viewCardBtn = document.getElementById('viewCardBtn');
+        var viewTableBtn = document.getElementById('viewTableBtn');
+        var exportCsvBtn = document.getElementById('exportCsvBtn');
+        var retryFetchBtn = document.getElementById('retryFetchBtn');
+
+        if (!searchInput || !districtPills || !viewCardBtn || !viewTableBtn || !exportCsvBtn || !retryFetchBtn) {
+            return;
+        }
+
+        searchInput.addEventListener('input', handleSearch);
+        viewCardBtn.addEventListener('click', function () { setViewMode('cards'); });
+        viewTableBtn.addEventListener('click', function () { setViewMode('table'); });
+        exportCsvBtn.addEventListener('click', exportCSV);
+        retryFetchBtn.addEventListener('click', fetchData);
+        districtPills.addEventListener('click', function (event) {
+            var button = event.target.closest('button[data-district]');
+            if (!button) {
+                return;
+            }
+            setDistrict(button.getAttribute('data-district'));
+        });
+
+        function fetchData() {
+            showLoading(true);
+            hideError();
+
+            fetch(API_URL)
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('HTTP 錯誤碼: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function (json) {
+                    if (json && Array.isArray(json.Data)) {
+                        rawLibraries = json.Data;
+                    } else if (Array.isArray(json)) {
+                        rawLibraries = json;
+                    } else {
+                        rawLibraries = [];
+                    }
+
+                    buildDistrictPills();
+                    applyFilter();
+                })
+                .catch(function (error) {
+                    console.error('載入失敗:', error);
+                    showError(error.message);
+                })
+                .then(function () {
+                    showLoading(false);
+                });
+        }
+
+        function buildDistrictPills() {
+            var districtSet = new Set();
+            rawLibraries.forEach(function (item) {
+                var match = (item['地址'] || '').match(/^(.{2,3}區)/);
+                if (match) {
+                    districtSet.add(match[1].replace('高雄市', ''));
+                }
+            });
+
+            var districts = ['全部'].concat(Array.from(districtSet));
+            districtPills.innerHTML = districts.map(function (district) {
+                var activeClass = district === selectedDistrict
+                    ? 'bg-emerald-600 text-white font-bold shadow-xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                return '<button data-district="' + escapeHtml(district) + '" class="px-3.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition-all text-sm ' + activeClass + '">' + escapeHtml(district) + '</button>';
+            }).join('');
+        }
+
+        function setDistrict(district) {
+            selectedDistrict = district;
+            buildDistrictPills();
+            applyFilter();
+        }
+
+        function handleSearch() {
+            applyFilter();
+        }
+
+        function applyFilter() {
+            var query = searchInput.value.trim().toLowerCase();
+
+            filteredLibraries = rawLibraries.filter(function (item) {
+                var matchDistrict = selectedDistrict === '全部' || (item['地址'] || '').includes(selectedDistrict);
+                var matchQuery = !query || Object.values(item).some(function (value) {
+                    return String(value).toLowerCase().includes(query);
+                });
+                return matchDistrict && matchQuery;
+            });
+
+            updateStats();
+            render();
+        }
+
+        function render() {
+            var contentArea = document.getElementById('contentArea');
+            var cardsContainer = document.getElementById('cardsContainer');
+            var tableBody = document.getElementById('tableBody');
+
+            if (!contentArea || !cardsContainer || !tableBody) {
+                return;
+            }
+
+            if (filteredLibraries.length === 0) {
+                cardsContainer.innerHTML =
+                    '<div class="col-span-full py-20 text-center text-slate-400 bg-white rounded-2xl border border-slate-100">' +
+                    '<i class="fa-solid fa-book-open text-5xl mb-4 text-slate-300"></i>' +
+                    '<p class="text-base font-semibold">未找到符合條件的圖書館分館</p>' +
+                    '</div>';
+                tableBody.innerHTML = '<tr><td colspan="7" class="py-16 text-center text-slate-400 text-base">查無資料</td></tr>';
+                contentArea.classList.remove('hidden');
+                return;
+            }
+
+            var watermarkIcons = ['fa-book-open', 'fa-book', 'fa-book-bookmark', 'fa-book-open-reader', 'fa-building-columns', 'fa-landmark'];
+
+            cardsContainer.innerHTML = filteredLibraries.map(function (lib, index) {
+                var hue = (index * 137.508) % 360;
+                var watermark = watermarkIcons[index % watermarkIcons.length];
+                var fbLink = lib['FB'] && lib['FB'].startsWith('http')
+                    ? '<a href="' + escapeHtml(lib['FB']) + '" target="_blank" class="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 font-semibold">' +
+                    '<i class="fa-brands fa-facebook text-base"></i> 粉專' +
+                    '</a>'
+                    : '<span class="text-xs text-slate-300">無粉專</span>';
+
+                var phoneLink = lib['電話'] && lib['電話'] !== 'X'
+                    ? '<a href="tel:07-' + escapeHtml(String(lib['電話']).split('、')[0]) + '" class="text-emerald-700 hover:underline font-mono font-bold">07-' + escapeHtml(lib['電話']) + '</a>'
+                    : '<span class="text-slate-400">未提供</span>';
+
+                var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('高雄市立圖書館 ' + (lib['館舍名稱'] || '') + ' ' + (lib['地址'] || ''));
+                var openHours = (lib['開放時間'] || '').replace(/\n/g, '<br>');
+
+                return '' +
+                    '<div class="lib-card rounded-2xl p-6 shadow-sm lib-card-transition flex flex-col justify-between group" style="--lib-card-hue: ' + hue + '">' +
+                    '<div class="relative z-10">' +
+                    '<div class="flex items-center justify-between mb-4">' +
+                    '<div class="flex items-center gap-1.5">' +
+                    '<span class="px-3 py-1 text-xs font-bold bg-emerald-50 text-emerald-700 rounded-md border border-emerald-100">#' + (lib['Seq'] || '--') + '</span>' +
+                    '<span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-600 rounded-md">閉館: ' + escapeHtml(lib['閉館時間'] || '依規定') + '</span>' +
+                    '</div>' +
+                    '<div>' + fbLink + '</div>' +
+                    '</div>' +
+                    '<h3 class="font-bold text-slate-800 text-lg mb-4 group-hover:text-emerald-700 transition-colors flex items-center gap-2">' +
+                    '<i class="fa-solid fa-book-bookmark text-emerald-600 text-base"></i>' +
+                    '<span>' + escapeHtml(lib['館舍名稱'] || '') + '</span>' +
+                    '</h3>' +
+                    '<div class="bg-slate-50/70 p-4 rounded-xl space-y-3 text-sm">' +
+                    '<div class="flex items-center justify-between">' +
+                    '<span class="text-slate-500 font-medium"><i class="fa-solid fa-phone w-5 text-emerald-600"></i> 電話</span>' +
+                    '<span>' + phoneLink + '</span>' +
+                    '</div>' +
+                    '<div class="flex items-start justify-between gap-3">' +
+                    '<span class="text-slate-500 font-medium shrink-0"><i class="fa-solid fa-location-dot w-5 text-emerald-600"></i> 地址</span>' +
+                    '<a href="' + mapUrl + '" target="_blank" class="text-slate-700 hover:text-emerald-600 text-right truncate group/addr flex items-center gap-1">' +
+                    '<span class="truncate">' + escapeHtml(lib['地址'] || '--') + '</span>' +
+                    '<i class="fa-solid fa-map-pin text-xs text-red-500 group-hover/addr:text-red-700"></i>' +
+                    '</a>' +
+                    '</div>' +
+                    '<div class="pt-3 border-t border-slate-100">' +
+                    '<div class="text-slate-500 font-medium mb-1.5"><i class="fa-regular fa-clock w-5 text-emerald-600"></i> 開放時間:</div>' +
+                    '<div class="text-slate-600 text-xs leading-relaxed bg-white p-3 rounded-lg border border-slate-100 font-mono">' + (openHours || '無資料') + '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '<i class="fa-solid ' + watermark + ' lib-card-watermark" aria-hidden="true"></i>' +
+                    '</div>';
+            }).join('');
+
+            tableBody.innerHTML = filteredLibraries.map(function (lib) {
+                var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('高雄市立圖書館 ' + (lib['館舍名稱'] || '') + ' ' + (lib['地址'] || ''));
+                var fbIcon = lib['FB'] && lib['FB'].startsWith('http')
+                    ? '<a href="' + escapeHtml(lib['FB']) + '" target="_blank" class="text-blue-600 hover:text-blue-800"><i class="fa-brands fa-facebook text-lg"></i></a>'
+                    : '<span class="text-slate-300">-</span>';
+
+                return '' +
+                    '<tr class="hover:bg-slate-50 transition-colors text-sm">' +
+                    '<td class="py-3.5 px-4 text-center font-mono font-bold text-slate-400">' + (lib['Seq'] || '--') + '</td>' +
+                    '<td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">' + escapeHtml(lib['館舍名稱'] || '') + '</td>' +
+                    '<td class="py-3.5 px-4 font-mono">' + escapeHtml(lib['電話'] || '--') + '</td>' +
+                    '<td class="py-3.5 px-4">' +
+                    '<a href="' + mapUrl + '" target="_blank" class="text-slate-600 hover:text-emerald-600 flex items-center gap-1.5">' +
+                    '<span>' + escapeHtml(lib['地址'] || '--') + '</span>' +
+                    '<i class="fa-solid fa-location-dot text-xs text-red-600"></i>' +
+                    '</a>' +
+                    '</td>' +
+                    '<td class="py-3.5 px-4 text-xs whitespace-pre-line text-slate-500 leading-normal">' + escapeHtml(lib['開放時間'] || '--') + '</td>' +
+                    '<td class="py-3.5 px-4 font-semibold text-slate-700">' + escapeHtml(lib['閉館時間'] || '--') + '</td>' +
+                    '<td class="py-3.5 px-4 text-center">' + fbIcon + '</td>' +
+                    '</tr>';
+            }).join('');
+
+            contentArea.classList.remove('hidden');
+        }
+
+        function setViewMode(mode) {
+            var cards = document.getElementById('cardsContainer');
+            var table = document.getElementById('tableContainer');
+            if (!cards || !table) {
+                return;
+            }
+
+            viewMode = mode;
+            if (mode === 'cards') {
+                cards.classList.remove('hidden');
+                table.classList.add('hidden');
+                viewCardBtn.className = 'px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm';
+                viewTableBtn.className = 'px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all';
+            } else {
+                cards.classList.add('hidden');
+                table.classList.remove('hidden');
+                viewTableBtn.className = 'px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm';
+                viewCardBtn.className = 'px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all';
+            }
+        }
+
+        function updateStats() {
+            var total = document.getElementById('statTotal');
+            var filtered = document.getElementById('statFiltered');
+            if (total) {
+                total.textContent = rawLibraries.length;
+            }
+            if (filtered) {
+                filtered.textContent = filteredLibraries.length;
+            }
+        }
+
+        function exportCSV() {
+            if (!filteredLibraries.length) {
+                alert('無資料可匯出！');
+                return;
+            }
+
+            var keys = ['Seq', '館舍名稱', '電話', '傳真', '地址', 'EMAIL', '開放時間', '閉館時間', 'FB'];
+            var csv = '\uFEFF' + keys.join(',') + '\n';
+            filteredLibraries.forEach(function (item) {
+                var row = keys.map(function (key) {
+                    return '"' + String(item[key] || '').replace(/"/g, '""') + '"';
+                });
+                csv += row.join(',') + '\n';
+            });
+
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = '高雄市立圖書館館舍名錄-' + new Date().toISOString().slice(0, 10) + '.csv';
+            link.click();
+        }
+
+        function showLoading(show) {
+            var loadingState = document.getElementById('loadingState');
+            var contentArea = document.getElementById('contentArea');
+            if (!loadingState || !contentArea) {
+                return;
+            }
+
+            loadingState.classList.toggle('hidden', !show);
+            if (show) {
+                contentArea.classList.add('hidden');
+            }
+        }
+
+        function showError(message) {
+            var errorState = document.getElementById('errorState');
+            var errorMessage = document.getElementById('errorMessage');
+            if (!errorState || !errorMessage) {
+                return;
+            }
+
+            errorState.classList.remove('hidden');
+            errorMessage.textContent = message;
+        }
+
+        function hideError() {
+            var errorState = document.getElementById('errorState');
+            if (errorState) {
+                errorState.classList.add('hidden');
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>'"]/g, function (tag) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag;
+            });
+        }
+
+        setViewMode(viewMode);
+        fetchData();
     }
 
     function initAdminPage() {
@@ -1151,7 +1475,9 @@
             'page-course-detail': initCourseDetailPage,
             'page-month': initMonthPage,
             'page-location': initLocationPage,
-            'page-lohas-kao': initLohasKaoPage
+            'page-lohas-kao': initLohasKaoPage,
+            'page-mrt': initMRTPage,
+            'page-library': initLibraryPage
         };
         var needsJQuery = Object.keys(jqueryPageInitializers).some(function (className) {
             return body.classList.contains(className);
