@@ -961,6 +961,7 @@
             badgeAddClass: 'bg-emerald-700',
             backgroundImages: HEADER_BG_IMAGES
         });
+        initTrainBoard($, '#location-train-board-container');
     }
 
     function initActivityKaoPage($) {
@@ -1427,7 +1428,6 @@
             badgeAddClass: 'bg-yellow-500',
             backgroundImages: HEADER_BG_IMAGES
         });
-        initTrainBoard($, '#location-train-board-container');
     }
 
     function initLibraryPage($) {
