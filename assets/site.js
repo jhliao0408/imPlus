@@ -984,6 +984,620 @@
         });
     }
 
+    function initHospitalSearch() {
+        // 預設 Cloudflare Worker 即時 API 網址
+        const DEFAULT_API_URL = "https://hospital-kao.jhliao0408.workers.dev/";
+        const DEFAULT_DISTRICT = "前鎮區";
+
+        // 應用程式狀態
+        const state = {
+          allData: [],
+          filteredData: [],
+          district: DEFAULT_DISTRICT,
+          keyword: "",
+          department: "",
+          institutionType: "",
+          currentPage: 1,
+          itemsPerPage: 15,
+          allDepartments: [],
+        };
+
+        let debounceTimer = null;
+
+        // DOM 元素參照
+        const els = {
+          districtSelect: document.getElementById("districtSelect"),
+          institutionTypeSelect: document.getElementById("institutionTypeSelect"),
+          keywordInput: document.getElementById("keywordInput"),
+          clearKeywordBtn: document.getElementById("clearKeywordBtn"),
+          departmentSelect: document.getElementById("departmentSelect"),
+          departmentTags: document.getElementById("departmentTags"),
+          clearAllFiltersBtn: document.getElementById("clearAllFiltersBtn"),
+          resultCount: document.getElementById("resultCount"),
+          activeFilterHint: document.getElementById("activeFilterHint"),
+          pageInfoTop: document.getElementById("pageInfoTop"),
+          loadingState: document.getElementById("loadingState"),
+          errorState: document.getElementById("errorState"),
+          errorReasonText: document.getElementById("errorReasonText"),
+          retryFetchBtn: document.getElementById("retryFetchBtn"),
+          cardsGrid: document.getElementById("cardsGrid"),
+          emptyState: document.getElementById("emptyState"),
+          emptyResetBtn: document.getElementById("emptyResetBtn"),
+          pagination: document.getElementById("pagination"),
+        };
+
+        // HTML 轉義工具，避免 XSS
+        function escapeHtml(str) {
+          return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function departmentColor(dept) {
+          const index = state.allDepartments.indexOf(dept);
+          return (index * 137.508) % 360;
+        }
+
+        // 判斷醫院或診所：優先使用資料中的類別欄位，缺欄位時依機構名稱推論
+        function getInstitutionType(item) {
+          const typeKeys = [
+            "機構類別",
+            "機構類型",
+            "機構種類",
+            "機構性質",
+            "機構型態",
+            "機構別",
+            "醫療機構類別",
+            "類別",
+          ];
+
+          for (const key of typeKeys) {
+            const rawType = String(item[key] ?? "").trim();
+            if (!rawType) continue;
+            if (rawType.includes("診所")) return "診所";
+            if (rawType.includes("醫院")) return "醫院";
+          }
+
+          const name = item.機構名稱 || "";
+          if (
+            name.includes("醫院") ||
+            name.includes("醫學中心") ||
+            name.includes("醫療中心") ||
+            name.includes("綜合醫院") ||
+            name.includes("專科醫院")
+          ) {
+            return "醫院";
+          }
+          if (
+            name.includes("診所") ||
+            name.includes("門診部") ||
+            name.includes("衛生所") ||
+            name.includes("醫務室")
+          ) {
+            return "診所";
+          }
+          return "";
+        }
+
+        // 載入資料陣列並重新建立篩選選項
+        function setData(rawList) {
+          const normalized = Array.isArray(rawList)
+            ? rawList.map((item, idx) => ({
+                Seq: item["Seq"] ?? String(idx + 1),
+                機構名稱: String(item["機構名稱"] ?? "未命名機構").trim(),
+                機構代碼: String(item["機構代碼"] ?? "-").trim(),
+                地址: String(item["地址"] ?? "").trim(),
+                行政區: String(item["行政區"] ?? "").trim(),
+                電話: String(item["電話"] ?? "").trim(),
+                機構類別: String(
+                  item["機構類別"] ??
+                  item["機構類型"] ??
+                  item["機構種類"] ??
+                  item["機構性質"] ??
+                  item["機構型態"] ??
+                  item["機構別"] ??
+                  item["醫療機構類別"] ??
+                  item["類別"] ??
+                  ""
+                ).trim(),
+                附設科別: Array.isArray(item["附設科別"])
+                  ? item["附設科別"].map((d) => String(d).trim()).filter(Boolean)
+                  : [],
+              })).map((item) => ({
+                ...item,
+                機構類型: getInstitutionType(item),
+              }))
+            : [];
+
+          state.allData = normalized;
+
+          // 重置篩選條件
+          state.district = DEFAULT_DISTRICT;
+          state.keyword = "";
+          state.department = "";
+          state.institutionType = "";
+          state.currentPage = 1;
+          els.institutionTypeSelect.value = "";
+          els.keywordInput.value = "";
+          els.clearKeywordBtn.classList.add("hidden");
+
+          populateFilterOptions();
+          els.districtSelect.value = state.district;
+          applyFilters();
+        }
+
+        // 動態萃取行政區與附設科別選項（含數量統計）
+        function populateFilterOptions() {
+          // 行政區統計與繁體中文排序
+          const districtCount = {};
+          state.allData.forEach((item) => {
+            if (item.行政區) {
+              districtCount[item.行政區] = (districtCount[item.行政區] || 0) + 1;
+            }
+          });
+          districtCount[DEFAULT_DISTRICT] = districtCount[DEFAULT_DISTRICT] || 0;
+          const districts = Object.keys(districtCount).sort((a, b) =>
+            a.localeCompare(b, "zh-Hant")
+          );
+
+          els.districtSelect.innerHTML = `<option value="">全部行政區 (${state.allData.length})</option>`;
+          districts.forEach((dist) => {
+            const opt = document.createElement("option");
+            opt.value = dist;
+            opt.textContent = `${dist} (${districtCount[dist]})`;
+            els.districtSelect.appendChild(opt);
+          });
+
+          // 附設科別統計（依數量高到低排序）
+          const deptCount = {};
+          state.allData.forEach((item) => {
+            item.附設科別.forEach((dept) => {
+              deptCount[dept] = (deptCount[dept] || 0) + 1;
+            });
+          });
+
+          const departments = Object.keys(deptCount).sort((a, b) => {
+            if (deptCount[b] !== deptCount[a]) return deptCount[b] - deptCount[a];
+            return a.localeCompare(b, "zh-Hant");
+          });
+          state.allDepartments = departments;
+
+          els.departmentSelect.innerHTML = `<option value="">全部科別 (${departments.length} 種)</option>`;
+          departments.forEach((dept) => {
+            const opt = document.createElement("option");
+            opt.value = dept;
+            opt.textContent = `${dept} (${deptCount[dept]})`;
+            els.departmentSelect.appendChild(opt);
+          });
+
+          renderDepartmentTags();
+        }
+
+        // 渲染快速科別篩選標籤（最多顯示前 16 個熱門科別，避免畫面過度擁擠）
+        function renderDepartmentTags() {
+          const displayDepts = state.allDepartments.slice(0, 16);
+          const isAll = !state.department;
+
+          let html = `
+            <button
+              type="button"
+              data-dept=""
+              aria-pressed="${isAll}"
+              class="dept-tag px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
+                isAll
+                  ? "bg-teal-600 text-white border-teal-600 shadow-sm"
+                  : "bg-white text-slate-600 border-slate-200 hover:border-teal-300 hover:text-teal-700"
+              }"
+            >
+              全部
+            </button>
+          `;
+
+          displayDepts.forEach((dept) => {
+            const active = state.department === dept;
+            html += `
+              <button
+                type="button"
+                data-dept="${escapeHtml(dept)}"
+                aria-pressed="${active}"
+                style="--dept-hue: ${departmentColor(dept)}"
+                class="dept-tag department-color px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer"
+              >
+                ${escapeHtml(dept)}
+              </button>
+            `;
+          });
+
+          els.departmentTags.innerHTML = html;
+
+          els.departmentTags.querySelectorAll(".dept-tag").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const dept = btn.getAttribute("data-dept") || "";
+              state.department = dept;
+              els.departmentSelect.value = dept;
+              state.currentPage = 1;
+              renderDepartmentTags();
+              applyFilters();
+            });
+          });
+        }
+
+        // 執行篩選邏輯並更新畫面
+        function applyFilters() {
+          const kw = state.keyword.trim().toLowerCase();
+
+          state.filteredData = state.allData.filter((item) => {
+            if (state.district && item.行政區 !== state.district) return false;
+            if (state.institutionType && item.機構類型 !== state.institutionType) return false;
+            if (state.department && !item.附設科別.includes(state.department)) return false;
+            if (kw) {
+              const matchName = item.機構名稱.toLowerCase().includes(kw);
+              const matchAddr = item.地址.toLowerCase().includes(kw);
+              if (!matchName && !matchAddr) return false;
+            }
+            return true;
+          });
+
+          els.resultCount.textContent = state.filteredData.length.toLocaleString();
+
+          const hints = [];
+          if (state.district) hints.push(`行政區：${state.district}`);
+          if (state.institutionType) hints.push(`類型：${state.institutionType}`);
+          if (state.keyword.trim()) hints.push(`關鍵字：「${state.keyword.trim()}」`);
+          if (state.department) hints.push(`科別：${state.department}`);
+          els.activeFilterHint.textContent = hints.length > 0 ? `（${hints.join("、")}）` : "";
+
+          renderCards();
+          renderPagination();
+        }
+
+        // 渲染卡片網格（含科別折疊展開與點擊科別直接篩選）
+        function renderCards() {
+          const total = state.filteredData.length;
+
+          if (total === 0) {
+            els.cardsGrid.innerHTML = "";
+            els.cardsGrid.classList.add("hidden");
+            els.emptyState.classList.remove("hidden");
+            els.pageInfoTop.textContent = "";
+            return;
+          }
+
+          els.emptyState.classList.add("hidden");
+          els.cardsGrid.classList.remove("hidden");
+
+          const totalPages = Math.ceil(total / state.itemsPerPage);
+          if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+          const startIdx = (state.currentPage - 1) * state.itemsPerPage;
+          const endIdx = Math.min(startIdx + state.itemsPerPage, total);
+          const pageItems = state.filteredData.slice(startIdx, endIdx);
+
+          els.pageInfoTop.textContent = `顯示第 ${startIdx + 1} - ${endIdx} 筆（第 ${state.currentPage} / ${totalPages} 頁）`;
+
+          const MAX_VISIBLE_DEPTS = 6;
+
+          els.cardsGrid.innerHTML = pageItems
+            .map((item) => {
+              const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                `${item.機構名稱} ${item.地址}`
+              )}`;
+              const cleanTel = item.電話.replace(/[^\d+]/g, "");
+
+              const hasExtraDepts = item.附設科別.length > MAX_VISIBLE_DEPTS;
+              const deptBadges =
+                item.附設科別.length > 0
+                  ? item.附設科別
+                      .map((dept, i) => {
+                        const isHighlighted = state.department && dept === state.department;
+                        const hiddenClass = i >= MAX_VISIBLE_DEPTS ? "extra-dept hidden" : "";
+                        return `<button type="button" data-filter-dept="${escapeHtml(dept)}" aria-pressed="${Boolean(isHighlighted)}" style="--dept-hue: ${departmentColor(dept)}" class="card-dept-chip department-color ${hiddenClass} inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border transition cursor-pointer">${escapeHtml(dept)}</button>`;
+                      })
+                      .join("") +
+                    (hasExtraDepts
+                      ? `<button type="button" class="toggle-extra-depts inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer" data-extra-count="${item.附設科別.length - MAX_VISIBLE_DEPTS}">+${item.附設科別.length - MAX_VISIBLE_DEPTS} 展開全部</button>`
+                      : "")
+                  : `<span class="text-xs text-slate-400">未提供科別資訊</span>`;
+
+              return `
+                <article class="clinic-card bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between h-full">
+                  <div>
+                    <!-- 頂部：行政區與機構類型徽章 -->
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <div class="flex items-center gap-1.5">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-100">
+                          ${escapeHtml(item.行政區 || "高雄市")}
+                        </span>
+                        ${
+                          item.機構類型
+                            ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                                item.機構類型 === "醫院"
+                                  ? "bg-indigo-50 text-indigo-700 border border-indigo-100"
+                                  : "bg-amber-50 text-amber-700 border border-amber-100"
+                              }">${escapeHtml(item.機構類型)}</span>`
+                            : ""
+                        }
+                      </div>
+                    </div>
+
+                    <!-- 機構名稱 -->
+                    <h2 class="text-lg font-bold text-slate-800 leading-snug mb-3.5">
+                      ${escapeHtml(item.機構名稱)}
+                    </h2>
+
+                    <!-- 地址與電話 -->
+                    <div class="space-y-2.5 text-sm">
+                      <a
+                        href="${mapUrl}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group flex items-start gap-2 text-slate-600 hover:text-teal-700 transition"
+                        title="在 Google Maps 中開啟"
+                      >
+                        <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <span class="leading-snug group-hover:underline">${escapeHtml(item.地址 || "無地址資料")}</span>
+                      </a>
+
+                      ${
+                        item.電話
+                          ? `
+                        <a
+                          href="tel:${escapeHtml(cleanTel)}"
+                          class="inline-flex items-center gap-2 text-slate-600 hover:text-teal-700 transition"
+                        >
+                          <svg class="w-4 h-4 text-teal-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                          </svg>
+                          <span class="font-medium tracking-wide">${escapeHtml(item.電話)}</span>
+                        </a>
+                      `
+                          : `
+                        <div class="inline-flex items-center gap-2 text-slate-400">
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                          </svg>
+                          <span>無電話資料</span>
+                        </div>
+                      `
+                      }
+                    </div>
+                  </div>
+
+                  <!-- 底部：附設科別標籤 -->
+                  <div class="mt-4 pt-3.5 border-t border-slate-100">
+                    <div class="text-[11px] font-medium text-slate-400 mb-2">附設科別（點擊標籤可直接篩選）</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${deptBadges}
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
+
+          // 綁定卡片內科別標籤點擊篩選事件
+          els.cardsGrid.querySelectorAll(".card-dept-chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+              const dept = chip.getAttribute("data-filter-dept") || "";
+              state.department = dept;
+              els.departmentSelect.value = dept;
+              state.currentPage = 1;
+              renderDepartmentTags();
+              applyFilters();
+            });
+          });
+
+          // 綁定科別展開／收合按鈕
+          els.cardsGrid.querySelectorAll(".toggle-extra-depts").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const container = btn.parentElement;
+              const extras = container.querySelectorAll(".extra-dept");
+              const isExpanded = btn.getAttribute("data-expanded") === "true";
+
+              extras.forEach((el) => el.classList.toggle("hidden", isExpanded));
+              btn.setAttribute("data-expanded", String(!isExpanded));
+              btn.textContent = isExpanded
+                ? `+${btn.getAttribute("data-extra-count")} 展開全部`
+                : "收合科別";
+            });
+          });
+        }
+
+        // 渲染分頁控制列（含頁碼跳轉）
+        function renderPagination() {
+          const total = state.filteredData.length;
+          const totalPages = Math.ceil(total / state.itemsPerPage);
+
+          if (totalPages <= 1) {
+            els.pagination.classList.add("hidden");
+            els.pagination.innerHTML = "";
+            return;
+          }
+
+          els.pagination.classList.remove("hidden");
+
+          const prevDisabled = state.currentPage <= 1;
+          const nextDisabled = state.currentPage >= totalPages;
+
+          els.pagination.innerHTML = `
+            <p class="text-sm text-slate-500">
+              第 <span class="font-semibold text-slate-800">${state.currentPage}</span> 頁，共
+              <span class="font-semibold text-slate-800">${totalPages}</span> 頁
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                id="prevPageBtn"
+                ${prevDisabled ? "disabled" : ""}
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              >
+                ← 上一頁
+              </button>
+              <div class="flex items-center gap-1.5 text-sm text-slate-600 px-2">
+                <span>前往第</span>
+                <input
+                  id="jumpPageInput"
+                  type="number"
+                  min="1"
+                  max="${totalPages}"
+                  value="${state.currentPage}"
+                  class="w-16 px-2 py-1.5 rounded-lg border border-slate-300 text-center text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
+                />
+                <span>頁</span>
+                <button
+                  type="button"
+                  id="jumpPageBtn"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-100 hover:text-teal-800 text-slate-700 text-xs font-medium transition cursor-pointer"
+                >
+                  跳轉
+                </button>
+              </div>
+              <button
+                type="button"
+                id="nextPageBtn"
+                ${nextDisabled ? "disabled" : ""}
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              >
+                下一頁 →
+              </button>
+            </div>
+          `;
+
+          const goToPage = (page) => {
+            const target = Math.max(1, Math.min(totalPages, page));
+            if (target !== state.currentPage) {
+              state.currentPage = target;
+              renderCards();
+              renderPagination();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          };
+
+          document.getElementById("prevPageBtn")?.addEventListener("click", () => goToPage(state.currentPage - 1));
+          document.getElementById("nextPageBtn")?.addEventListener("click", () => goToPage(state.currentPage + 1));
+
+          const jumpInput = document.getElementById("jumpPageInput");
+          document.getElementById("jumpPageBtn")?.addEventListener("click", () => {
+            const num = parseInt(jumpInput.value, 10);
+            if (!isNaN(num)) goToPage(num);
+          });
+          jumpInput?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              const num = parseInt(jumpInput.value, 10);
+              if (!isNaN(num)) goToPage(num);
+            }
+          });
+        }
+
+        // 清除所有篩選條件
+        function clearAllFilters() {
+          state.district = "";
+          state.keyword = "";
+          state.department = "";
+          state.institutionType = "";
+          state.currentPage = 1;
+
+          els.districtSelect.value = "";
+          els.institutionTypeSelect.value = "";
+          els.keywordInput.value = "";
+          els.departmentSelect.value = "";
+          els.clearKeywordBtn.classList.add("hidden");
+
+          renderDepartmentTags();
+          applyFilters();
+        }
+
+        // 從固定的 Cloudflare Worker API 載入真實資料
+        async function loadFromApi() {
+          // 切換 Loading 狀態
+          els.cardsGrid.classList.add("hidden");
+          els.emptyState.classList.add("hidden");
+          els.errorState.classList.add("hidden");
+          els.pagination.classList.add("hidden");
+          els.loadingState.classList.remove("hidden");
+
+          try {
+            const res = await fetch(DEFAULT_API_URL);
+            if (!res.ok) {
+              throw new Error(`HTTP 錯誤（狀態碼 ${res.status}）`);
+            }
+
+            const data = await res.json();
+            if (!Array.isArray(data)) {
+              throw new Error("回傳格式錯誤：預期為 JSON 陣列。");
+            }
+
+            if (data.length === 0) {
+              throw new Error("API 回傳了空的資料陣列。");
+            }
+
+            setData(data);
+            els.loadingState.classList.add("hidden");
+          } catch (err) {
+            els.loadingState.classList.add("hidden");
+            els.cardsGrid.classList.add("hidden");
+            els.emptyState.classList.add("hidden");
+            els.errorReasonText.textContent = `錯誤原因：${err.message}`;
+            els.errorState.classList.remove("hidden");
+          }
+        }
+
+        // 綁定所有事件監聽器
+        els.retryFetchBtn.addEventListener("click", loadFromApi);
+
+        els.districtSelect.addEventListener("change", (e) => {
+          state.district = e.target.value;
+          state.currentPage = 1;
+          applyFilters();
+        });
+
+        els.institutionTypeSelect.addEventListener("change", (e) => {
+          state.institutionType = e.target.value;
+          state.currentPage = 1;
+          applyFilters();
+        });
+
+        // 關鍵字搜尋支援 150ms 防抖
+        els.keywordInput.addEventListener("input", (e) => {
+          const val = e.target.value;
+          els.clearKeywordBtn.classList.toggle("hidden", !val);
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(() => {
+            state.keyword = val;
+            state.currentPage = 1;
+            applyFilters();
+          }, 150);
+        });
+
+        els.clearKeywordBtn.addEventListener("click", () => {
+          clearTimeout(debounceTimer);
+          state.keyword = "";
+          els.keywordInput.value = "";
+          els.clearKeywordBtn.classList.add("hidden");
+          state.currentPage = 1;
+          applyFilters();
+          els.keywordInput.focus();
+        });
+
+        els.departmentSelect.addEventListener("change", (e) => {
+          state.department = e.target.value;
+          state.currentPage = 1;
+          renderDepartmentTags();
+          applyFilters();
+        });
+
+        els.clearAllFiltersBtn.addEventListener("click", clearAllFilters);
+        els.emptyResetBtn.addEventListener("click", clearAllFilters);
+
+        loadFromApi();
+    }
+
     function initWeatherKaoPage($) {
         loadSharedLayout($, {
             badgeText: '高雄市一週天氣預報',
@@ -2179,6 +2793,10 @@
         initAdminPage();
 
         var body = document.body;
+        if (body.classList.contains('page-hospital-kao')) {
+            initHospitalSearch();
+        }
+
         var jqueryPageInitializers = {
             'page-index': initIndexPage,
             'page-course': initCoursePage,

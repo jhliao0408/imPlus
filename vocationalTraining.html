@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高屏澎東分署｜職前訓練課程查詢</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --bg: #f4f7f6;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* 控制列 */
+    .controls {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    select, input[type="text"] {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    /* 加寬搜尋框 */
+    input[type="text"] {
+      min-width: 320px;
+      max-width: 100%;
+    }
+
+    label.toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+      background: #fff;
+    }
+
+    label.toggle-chip:has(input:checked) {
+      background: #ccfbf1;
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* 狀態列 */
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 右側統計標籤列 */
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      align-items: center;
+      margin-left: auto;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .stat-pill.open {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
+    .stat-pill.upcoming {
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+    }
+
+    .stat-pill.ended {
+      background: #f3f4f6;
+      color: #6b7280;
+      border: 1px solid #e5e7eb;
+    }
+
+    /* 表格視圖 */
+    .table-wrapper {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #eef2f1;
+      vertical-align: middle;
+    }
+
+    /* 第一欄（課程名稱）靠左對齊 */
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    /* 課程名稱的值：粗體 + 顯眼顏色 */
+    tbody td:first-child {
+      font-weight: 700;
+      color: #0f766e;
+    }
+
+    th:last-child, td:last-child {
+      border-right: none;
+    }
+
+    th {
+      background: #e9f2f0;
+      font-weight: 700;
+      color: #134e4a;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    /* 詳情（最後一欄）獨立底色 */
+    th.col-detail {
+      background: #ccfbf1;
+      color: #0f766e;
+      text-align: center;
+    }
+
+    td.col-detail {
+      background: #f0fdfa;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* 報名中課程：整列底色與左側強調線 */
+    tbody tr.is-open td {
+      background: #fffbeb;
+    }
+
+    tbody tr.is-open td:first-child {
+      box-shadow: inset 4px 0 0 #f59e0b;
+    }
+
+    tbody tr.is-open td.col-detail {
+      background: #fef3c7;
+    }
+
+    /* 已報名完畢課程：淺色字顯示 */
+    tbody tr.is-ended td {
+      color: #9ca3af;
+    }
+
+    tbody tr.is-ended td:first-child {
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    tbody tr.is-ended td.col-detail {
+      background: #f9fafb;
+    }
+
+    tbody tr.is-ended .link-btn {
+      background: #cbd5e1;
+      color: #475569;
+    }
+
+    tbody tr.is-ended .link-btn:hover {
+      background: #94a3b8;
+      color: #ffffff;
+    }
+
+    tbody tr.is-ended:hover td {
+      color: #6b7280;
+    }
+
+    /* 報名中呼吸效果標籤 */
+    .badge-open {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #dc2626;
+      border-radius: 999px;
+      vertical-align: middle;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+      animation: badge-pulse 1.8s ease-in-out infinite;
+    }
+
+    /* 已截止低調灰色標籤 */
+    .badge-ended {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #6b7280;
+      background: #e5e7eb;
+      border-radius: 999px;
+      vertical-align: middle;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    @keyframes badge-pulse {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+      }
+      50% {
+        opacity: 0.72;
+        box-shadow: 0 0 0 6px rgba(220, 38, 38, 0);
+      }
+    }
+
+    th:hover {
+      background: #ccfbf1;
+      color: var(--primary);
+    }
+
+    th.sorted {
+      color: var(--primary);
+      background: #b8f2e6;
+    }
+
+    .sort-icon {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 0.72rem;
+      opacity: 0.55;
+    }
+
+    th.sorted .sort-icon {
+      opacity: 1;
+    }
+
+    tbody tr:hover td {
+      background: #e6f7f4;
+    }
+
+    tbody tr.is-open:hover td {
+      background: #fef3c7;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .link-btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .link-btn:hover {
+      background: var(--primary-hover);
+      text-decoration: none;
+    }
+
+    .empty-state, .loading-state, .error-state {
+      text-align: center;
+      padding: 48px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+    }
+
+    .error-state {
+      color: #dc2626;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>高屏澎東分署｜職前訓練課程</h1>
+      <p>資料來源：勞動部開放資料平台（點擊表格標題可切換該欄位升降冪排序）</p>
+    </header>
+
+    <!-- 篩選控制列 -->
+    <div class="controls">
+      <div class="filters">
+        <div class="control-group">
+          <label for="yearSelect">年份</label>
+          <select id="yearSelect">
+            <option value="2026">2026 年</option>
+            <option value="2027" selected>2027 年</option>
+          </select>
+        </div>
+
+        <label class="toggle-chip">
+          <input type="checkbox" id="upcomingCheck" />
+          尚未開訓
+        </label>
+
+        <label class="toggle-chip">
+          <input type="checkbox" id="openCheck" />
+          報名中
+        </label>
+
+        <input type="text" id="keywordInput" placeholder="搜尋班別關鍵字..." />
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-left">
+        <span id="countText">載入中...</span>
+        <span id="cacheText"></span>
+      </div>
+      <div id="statsBar" class="stats-bar"></div>
+    </div>
+
+    <!-- 內容顯示區（僅表格） -->
+    <div id="stateMessage" class="loading-state">正在載入課程資料，請稍候...</div>
+    <div id="tableContainer" class="table-wrapper hidden"></div>
+  </div>
+
+  <script>
+    // 請將下方網址換成你實際部署的 Cloudflare Worker 網址（不要有結尾斜線）
+    const API_BASE_URL = "https://vocational-training.jhliao0408.workers.dev";
+
+    // 指定不顯示在表格中的欄位名稱
+    const HIDDEN_COLUMNS = new Set([
+      "訓練目標",
+      "課程內容",
+      "哈希值",
+      "哈希直",
+      "hash"
+    ]);
+
+    // 欄位顯示名稱對照表（數量 -> 期別、經費 -> 費用、網址 -> 詳情）
+    const COLUMN_LABELS = {
+      "數量": "期別",
+      "經費": "費用",
+      "網址": "詳情"
+    };
+
+    let rawCourses = [];
+    let sortState = { col: null, dir: "asc" };
+
+    // DOM 元素
+    const yearSelect = document.getElementById("yearSelect");
+    const upcomingCheck = document.getElementById("upcomingCheck");
+    const openCheck = document.getElementById("openCheck");
+    const keywordInput = document.getElementById("keywordInput");
+    const countText = document.getElementById("countText");
+    const cacheText = document.getElementById("cacheText");
+    const statsBar = document.getElementById("statsBar");
+    const stateMessage = document.getElementById("stateMessage");
+    const tableContainer = document.getElementById("tableContainer");
+
+    // 取得今天的 YYYYMMDD 數字
+    function getTodayNum() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return Number(`${y}${m}${d}`);
+    }
+
+    // 防止 XSS 跳脫字元
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 判斷是否為網址
+    function isUrl(value) {
+      return typeof value === "string" && /^https?:\/\//i.test(value.trim());
+    }
+
+    // 判斷是否為「網址」欄位
+    function isUrlColumn(colName, items) {
+      if (/網址|連結|url|詳情/i.test(colName)) return true;
+      return items.some((item) => isUrl(item[colName]));
+    }
+
+    // 取得欄位顯示標題
+    function getColumnLabel(colName, items) {
+      const key = String(colName).trim();
+      if (COLUMN_LABELS[key]) return COLUMN_LABELS[key];
+      if (isUrlColumn(key, items)) return "詳情";
+      return key;
+    }
+
+    // 格式化「報名期間」：開始只留日期，結束保留日期時間且時間只到「分」
+    function formatRegPeriod(val) {
+      const str = String(val ?? "").trim();
+      if (!str) return "";
+
+      const match = str.match(/^(.*?)(\s*(?:~|～|至|\s-\s)\s*)(.*)$/);
+      if (!match) return str;
+
+      const startRaw = match[1].trim();
+      const sep = match[2];
+      const endRaw = match[3].trim();
+
+      const startDateOnly = startRaw.replace(/[ T]+\d{1,2}:\d{2}(:\d{2})?.*$/, "").trim();
+      const endUpToMin = endRaw.replace(/(\d{1,2}:\d{2}):\d{2}(\.\d+)?/, "$1").trim();
+
+      return `${startDateOnly}${sep}${endUpToMin}`;
+    }
+
+    // 統一處理欄位顯示內容
+    function formatCellValue(colName, value) {
+      const key = String(colName).trim();
+      const label = COLUMN_LABELS[key] || key;
+
+      if (key === "經費" || label === "費用") {
+        return "0元";
+      }
+
+      if (key.includes("報名期間") || key.includes("報名時間") || key.includes("報名日期")) {
+        return formatRegPeriod(value);
+      }
+
+      return value ?? "";
+    }
+
+    // 安排欄位順序：課程名稱第1欄、期別(數量)第2欄、詳情(網址)放最後1欄
+    function getOrderedHeaders(items) {
+      const rawHeaders = Object.keys(items[0]).filter((h) => {
+        const key = h.trim();
+        return !HIDDEN_COLUMNS.has(key) && !HIDDEN_COLUMNS.has(key.toLowerCase());
+      });
+
+      const firstCols = [];
+      const secondCols = [];
+      const middleCols = [];
+      const lastCols = [];
+
+      rawHeaders.forEach((h) => {
+        const key = h.trim();
+        const label = COLUMN_LABELS[key] || key;
+
+        if (key.includes("課程名稱") || key.includes("班別名稱")) {
+          firstCols.push(h);
+        } else if (key === "數量" || label === "期別") {
+          secondCols.push(h);
+        } else if (isUrlColumn(h, items)) {
+          lastCols.push(h);
+        } else {
+          middleCols.push(h);
+        }
+      });
+
+      return [...firstCols, ...secondCols, ...middleCols, ...lastCols];
+    }
+
+    // 解析單一日期字串（相容西元/民國年及 YYYYMMDD），轉成 YYYYMMDD 數字
+    function parseSingleDateNum(str) {
+      const s = String(str ?? "").trim();
+      if (!s) return null;
+
+      const match = s.match(/(\d{2,4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);
+      if (match) {
+        let year = parseInt(match[1], 10);
+        if (year < 1911) year += 1911;
+        const month = match[2].padStart(2, "0");
+        const day = match[3].padStart(2, "0");
+        return Number(`${year}${month}${day}`);
+      }
+
+      const compact = s.match(/\b(\d{4})(\d{2})(\d{2})\b/);
+      if (compact) {
+        return Number(`${compact[1]}${compact[2]}${compact[3]}`);
+      }
+
+      return null;
+    }
+
+    // 解析日期（若為區間則取起日，用於排序）
+    function tryParseDateNum(val) {
+      const range = parseDateRange(val);
+      return range ? range.start : null;
+    }
+
+    // 解析日期區間：改用全域匹配，抓出字串中「第一個日期」與「最後一個日期」，不受分隔符號影響
+    function parseDateRange(val) {
+      const str = String(val ?? "").trim();
+      if (!str) return null;
+
+      // 抓出所有符合 YYYY/MM/DD、YYY/MM/DD、YYYY-MM-DD、YYYY年MM月DD 的日期
+      const matches = [...str.matchAll(/(\d{2,4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/g)];
+      const nums = matches.map((m) => {
+        let year = parseInt(m[1], 10);
+        if (year < 1911) year += 1911;
+        const month = m[2].padStart(2, "0");
+        const day = m[3].padStart(2, "0");
+        return Number(`${year}${month}${day}`);
+      });
+
+      if (nums.length >= 2) {
+        return { start: nums[0], end: nums[nums.length - 1] };
+      }
+      if (nums.length === 1) {
+        return { start: nums[0], end: nums[0] };
+      }
+
+      // 備援：匹配純 8 碼 YYYYMMDD
+      const compactMatches = [...str.matchAll(/\b(\d{4})(\d{2})(\d{2})\b/g)];
+      if (compactMatches.length >= 2) {
+        return {
+          start: Number(compactMatches[0][0]),
+          end: Number(compactMatches[compactMatches.length - 1][0])
+        };
+      }
+      if (compactMatches.length === 1) {
+        const n = Number(compactMatches[0][0]);
+        return { start: n, end: n };
+      }
+
+      return null;
+    }
+
+    // 統一取得一筆課程的報名起迄日 { startNum, endNum }
+    function getRegDates(item) {
+      let startNum = null;
+      let endNum = null;
+
+      // 1. 優先找明確的起/迄欄位
+      for (const key of Object.keys(item)) {
+        if (!/報名/.test(key)) continue;
+        const val = item[key];
+        if (/起|開始/.test(key) && startNum === null) {
+          startNum = parseSingleDateNum(val);
+        } else if (/迄|截止|結束/.test(key) && endNum === null) {
+          endNum = parseSingleDateNum(val);
+        }
+      }
+
+      // 2. 若起迄沒同時找到，再找「報名期間 / 報名日期 / 報名時間」合併欄位
+      if (startNum === null || endNum === null) {
+        for (const key of Object.keys(item)) {
+          if (/報名期間|報名日期|報名時間/.test(key) || (/報名/.test(key) && !/狀態|方式|地點|網址|連結|備註/.test(key))) {
+            const range = parseDateRange(item[key]);
+            if (range) {
+              if (startNum === null) startNum = range.start;
+              if (endNum === null) endNum = range.end;
+              break;
+            }
+          }
+        }
+      }
+
+      return { startNum, endNum };
+    }
+
+    // 判斷是否「尚未開訓」
+    function isUpcomingCourse(item, todayNum) {
+      for (const key of Object.keys(item)) {
+        if (/開訓|訓練期間|受訓期間|訓練日期/.test(key)) {
+          const range = parseDateRange(item[key]);
+          if (range) return range.start >= todayNum;
+        }
+      }
+      return false;
+    }
+
+    // 判斷是否「報名中」
+    function isOpenForRegistration(item, todayNum) {
+      for (const key of Object.keys(item)) {
+        const val = String(item[key] ?? "").trim();
+        if (/狀態/.test(key) && /報名中|招生中/.test(val)) {
+          return true;
+        }
+      }
+
+      const { startNum, endNum } = getRegDates(item);
+      if (startNum !== null && endNum !== null) {
+        return todayNum >= startNum && todayNum <= endNum;
+      }
+      if (endNum !== null) {
+        return todayNum <= endNum;
+      }
+      return false;
+    }
+
+    // 判斷是否「已報名完畢（已截止）」
+    function isRegistrationEnded(item, todayNum) {
+      if (isOpenForRegistration(item, todayNum)) return false;
+
+      for (const key of Object.keys(item)) {
+        const val = String(item[key] ?? "").trim();
+        if (/狀態/.test(key) && /已截止|報名截止|已結束|已額滿|截止/.test(val)) {
+          return true;
+        }
+      }
+
+      const { endNum } = getRegDates(item);
+      return endNum !== null && todayNum > endNum;
+    }
+
+    // 取得預設排序權重：報名中(0) -> 尚未報名(1) -> 已截止(2)
+    function getRegSortRank(item, todayNum) {
+      if (isOpenForRegistration(item, todayNum)) return 0;
+      if (isRegistrationEnded(item, todayNum)) return 2;
+      return 1;
+    }
+
+    // 智慧比較兩個欄位值（日期 -> 數字 -> 中文文字）
+    function compareValues(a, b, dir) {
+      const strA = String(a ?? "").trim();
+      const strB = String(b ?? "").trim();
+
+      if (!strA && !strB) return 0;
+      if (!strA) return 1;
+      if (!strB) return -1;
+
+      const dateA = tryParseDateNum(strA);
+      const dateB = tryParseDateNum(strB);
+      if (dateA !== null && dateB !== null) {
+        return dir === "asc" ? dateA - dateB : dateB - dateA;
+      }
+
+      const numA = Number(strA.replace(/,/g, ""));
+      const numB = Number(strB.replace(/,/g, ""));
+      if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
+        return dir === "asc" ? numA - numB : numB - numA;
+      }
+
+      const res = strA.localeCompare(strB, "zh-Hant", { numeric: true });
+      return dir === "asc" ? res : -res;
+    }
+
+    // 從 Cloudflare Worker 撈取該年份全部資料
+    async function fetchCourses() {
+      const params = new URLSearchParams({
+        year: yearSelect.value
+      });
+
+      stateMessage.className = "loading-state";
+      stateMessage.textContent = "正在載入課程資料，請稍候...";
+      stateMessage.classList.remove("hidden");
+      tableContainer.classList.add("hidden");
+      countText.textContent = "載入中...";
+      statsBar.innerHTML = "";
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/?${params.toString()}`);
+        if (!res.ok) throw new Error(`HTTP 錯誤！狀態碼: ${res.status}`);
+
+        const cacheStatus = res.headers.get("X-Cache") || "";
+        const cacheVersion = res.headers.get("X-Cache-Version") || "";
+        cacheText.textContent = cacheStatus ? `快取狀態：${cacheStatus} (${cacheVersion})` : "";
+
+        const data = await res.json();
+        rawCourses = Array.isArray(data) ? data : [];
+        if (rawCourses.length > 0) {
+          console.log("第一筆課程資料:", rawCourses[0]);
+          console.log("解析出的報名起迄:", getRegDates(rawCourses[0]), "今天:", getTodayNum());
+        }
+        sortState = { col: null, dir: "asc" };
+        render();
+      } catch (err) {
+        stateMessage.className = "error-state";
+        stateMessage.textContent = `資料載入失敗：${err.message}`;
+        countText.textContent = "載入失敗";
+        statsBar.innerHTML = "";
+      }
+    }
+
+    // 前端條件過濾 + 統計 + 欄位排序（預設：報名中 -> 尚未報名 -> 已截止）後渲染表格
+    function render() {
+      const todayNum = getTodayNum();
+      const keyword = keywordInput.value.trim().toLowerCase();
+      const onlyUpcoming = upcomingCheck.checked;
+      const onlyOpen = openCheck.checked;
+
+      let filtered = rawCourses.filter((item) => {
+        if (onlyUpcoming && !isUpcomingCourse(item, todayNum)) return false;
+        if (onlyOpen && !isOpenForRegistration(item, todayNum)) return false;
+        if (keyword && !JSON.stringify(item).toLowerCase().includes(keyword)) return false;
+        return true;
+      });
+
+      // 統計報名中、尚未報名、已截止筆數
+      let openCount = 0;
+      let upcomingCount = 0;
+      let endedCount = 0;
+      filtered.forEach((item) => {
+        const rank = getRegSortRank(item, todayNum);
+        if (rank === 0) openCount++;
+        else if (rank === 2) endedCount++;
+        else upcomingCount++;
+      });
+
+      if (sortState.col) {
+        filtered.sort((a, b) => compareValues(a[sortState.col], b[sortState.col], sortState.dir));
+      } else {
+        filtered.sort((a, b) => getRegSortRank(a, todayNum) - getRegSortRank(b, todayNum));
+      }
+
+      countText.textContent = `共找到 ${filtered.length} 筆課程`;
+      statsBar.innerHTML = `
+        <span class="stat-pill open">報名中：${openCount}</span>
+        <span class="stat-pill upcoming">尚未報名：${upcomingCount}</span>
+        <span class="stat-pill ended">已截止：${endedCount}</span>
+      `;
+
+      if (filtered.length === 0) {
+        stateMessage.className = "empty-state";
+        stateMessage.textContent = "目前沒有符合條件的課程。";
+        stateMessage.classList.remove("hidden");
+        tableContainer.classList.add("hidden");
+        return;
+      }
+
+      stateMessage.classList.add("hidden");
+      renderTable(filtered);
+      tableContainer.classList.remove("hidden");
+    }
+
+    // 渲染表格
+    function renderTable(items) {
+      const headers = getOrderedHeaders(items);
+      const todayNum = getTodayNum();
+
+      const thead = headers.map((h) => {
+        const isSorted = sortState.col === h;
+        const icon = isSorted ? (sortState.dir === "asc" ? "▲" : "▼") : "⇅";
+        const isDetail = isUrlColumn(h, items);
+        const cls = [isSorted ? "sorted" : "", isDetail ? "col-detail" : ""].filter(Boolean).join(" ");
+        const displayLabel = getColumnLabel(h, items);
+        return `<th class="${cls}" data-col="${escapeHtml(h)}">${escapeHtml(displayLabel)}<span class="sort-icon">${icon}</span></th>`;
+      }).join("");
+
+      const tbody = items.map((item) => {
+        const isOpen = isOpenForRegistration(item, todayNum);
+        const isEnded = !isOpen && isRegistrationEnded(item, todayNum);
+        const trCls = isOpen ? ' class="is-open"' : (isEnded ? ' class="is-ended"' : "");
+
+        const tds = headers.map((h, idx) => {
+          const rawVal = item[h];
+          const isDetail = isUrlColumn(h, items);
+          const tdCls = isDetail ? ' class="col-detail"' : "";
+          if (isUrl(rawVal)) {
+            return `<td${tdCls}><a class="link-btn" href="${escapeHtml(rawVal)}" target="_blank" rel="noopener noreferrer">前往</a></td>`;
+          }
+          const displayVal = formatCellValue(h, rawVal);
+          let badgeHtml = "";
+          if (idx === 0) {
+            if (isOpen) {
+              badgeHtml = `<span class="badge-open">報名中</span>`;
+            } else if (isEnded) {
+              badgeHtml = `<span class="badge-ended">已截止</span>`;
+            }
+          }
+          return `<td${tdCls}>${escapeHtml(displayVal || "—")}${badgeHtml}</td>`;
+        }).join("");
+        return `<tr${trCls}>${tds}</tr>`;
+      }).join("");
+
+      tableContainer.innerHTML = `
+        <table>
+          <thead><tr>${thead}</tr></thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      `;
+
+      tableContainer.querySelectorAll("th[data-col]").forEach((th) => {
+        th.addEventListener("click", () => {
+          const col = th.getAttribute("data-col");
+          if (sortState.col === col) {
+            sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+          } else {
+            sortState.col = col;
+            sortState.dir = "asc";
+          }
+          render();
+        });
+      });
+    }
+
+    // 綁定控制列事件
+    yearSelect.addEventListener("change", fetchCourses);
+    upcomingCheck.addEventListener("change", render);
+    openCheck.addEventListener("change", render);
+    keywordInput.addEventListener("input", render);
+
+    // 初始化載入
+    fetchCourses();
+  </script>
+</body>
+</html>

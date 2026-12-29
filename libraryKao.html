@@ -19,45 +19,55 @@
     <!-- 頂部導航與動態橫幅（由 site.js 自動從 partials/header.html 填入） -->
     <header id="app-header" class="relative bg-slate-900 text-white shadow-xl mb-8 overflow-hidden no-print"></header>
 
-    <main class="max-w-7xl mx-auto px-4">
-
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-6">
+            <h2 class="flex items-center gap-3 text-2xl font-bold text-slate-800 md:text-3xl">
+                <i class="fa-solid fa-book text-emerald-600" aria-hidden="true"></i>
+                <span>高雄市圖書館查詢</span>
+            </h2>
+            <p class="mt-2 text-sm text-slate-500 md:text-base">快速搜尋行政區、館名、路名、電話</p>
+        </section>
         <!-- 頂部控制列：統計、搜尋與行政區標籤 -->
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 mb-8 space-y-5">
-            
+
             <!-- 上半部：搜尋框與狀態統計 -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <!-- 搜尋框 (字體放大至 text-base) -->
                 <div class="flex-1 max-w-lg relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-                    <input 
-                        type="text" 
-                        id="searchInput" 
-                        placeholder="搜尋館名、行政區、路名、電話..." 
-                        class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
-                    >
+                    <i
+                        class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+                    <input type="text" id="searchInput" placeholder="搜尋館名、行政區、路名、電話..."
+                        class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
                 </div>
 
                 <!-- 右側操作按鈕與視圖切換 (字體放大至 text-sm / text-base) -->
                 <div class="flex flex-wrap items-center gap-3">
                     <!-- 統計資訊 -->
-                    <div class="flex items-center gap-2.5 text-sm bg-slate-50 border border-slate-100 px-4 py-2.5 rounded-xl">
-                        <span class="text-slate-500">總館數: <b id="statTotal" class="text-slate-800 text-base">--</b></span>
+                    <div
+                        class="flex items-center gap-2.5 text-sm bg-slate-50 border border-slate-100 px-4 py-2.5 rounded-xl">
+                        <span class="text-slate-500">總館數: <b id="statTotal"
+                                class="text-slate-800 text-base">--</b></span>
                         <span class="text-slate-200">|</span>
-                        <span class="text-emerald-700 font-semibold">符合: <b id="statFiltered" class="text-base">--</b> 館</span>
+                        <span class="text-emerald-700 font-semibold">符合: <b id="statFiltered" class="text-base">--</b>
+                            館</span>
                     </div>
 
                     <!-- 視圖切換 -->
-                    <div class="bg-slate-100 p-1.5 rounded-xl flex items-center gap-1.5 border border-slate-200 text-sm">
-                        <button id="viewCardBtn" class="px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm">
+                    <div
+                        class="bg-slate-100 p-1.5 rounded-xl flex items-center gap-1.5 border border-slate-200 text-sm">
+                        <button id="viewCardBtn"
+                            class="px-4 py-2 rounded-lg font-bold transition-all bg-white text-emerald-700 shadow-sm">
                             <i class="fa-solid fa-grip mr-1"></i> 卡片
                         </button>
-                        <button id="viewTableBtn" class="px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all">
+                        <button id="viewTableBtn"
+                            class="px-4 py-2 rounded-lg font-bold text-slate-600 hover:text-slate-900 transition-all">
                             <i class="fa-solid fa-table-list mr-1"></i> 表格
                         </button>
                     </div>
 
                     <!-- 匯出 CSV -->
-                    <button id="exportCsvBtn" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                    <button id="exportCsvBtn"
+                        class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5">
                         <i class="fa-solid fa-file-arrow-down text-base"></i>
                         <span>匯出</span>
                     </button>
@@ -66,24 +76,28 @@
 
             <!-- 下半部：熱門行政區快速篩選 Pills (字體放大至 text-sm) -->
             <div class="pt-4 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1 text-sm">
-                <span class="text-slate-500 font-medium whitespace-nowrap"><i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>區域快選:</span>
+                <span class="text-slate-500 font-medium whitespace-nowrap"><i
+                        class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>區域快選:</span>
                 <div id="districtPills" class="flex items-center gap-1.5"></div>
             </div>
 
         </div>
 
         <!-- 讀取中狀態 -->
-        <div id="loadingState" class="py-20 flex flex-col items-center justify-center gap-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+        <div id="loadingState"
+            class="py-20 flex flex-col items-center justify-center gap-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
             <i class="fa-solid fa-spinner fa-spin text-4xl text-emerald-600"></i>
             <span class="text-base font-semibold text-slate-500">取得資料中...</span>
         </div>
 
         <!-- 錯誤狀態 -->
-        <div id="errorState" class="hidden bg-red-50 border border-red-200 rounded-2xl p-8 text-center max-w-xl mx-auto my-8">
+        <div id="errorState"
+            class="hidden bg-red-50 border border-red-200 rounded-2xl p-8 text-center max-w-xl mx-auto my-8">
             <i class="fa-solid fa-circle-exclamation text-4xl text-red-500 mb-3"></i>
             <h3 class="text-lg font-bold text-red-800">資料連線異常</h3>
             <p id="errorMessage" class="text-sm text-red-600 mt-1.5 mb-5">無法取得圖書館資料。</p>
-            <button id="retryFetchBtn" class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-sm transition-all">
+            <button id="retryFetchBtn"
+                class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-sm transition-all">
                 重新載入
             </button>
         </div>
@@ -94,7 +108,8 @@
             <div id="cardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
             <!-- 2. 圖書館表格視圖 (整體表格字體調大至 text-sm) -->
-            <div id="tableContainer" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div id="tableContainer"
+                class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold tracking-wider">
