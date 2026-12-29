@@ -32,6 +32,7 @@
     };
 
     var PARTIAL_VERSION = '202612021130';
+    var CURRENT_WEATHER_API_URL = 'https://weather-now.jhliao0408.workers.dev/';
 
     function withVersion(path) {
         return path + '?v=' + PARTIAL_VERSION;
@@ -419,17 +420,18 @@
         });
     }
 
-    function initIndexPage($) {
-        loadSharedLayout($, {
-            badgeText: '智慧行動生活+',
-            badgeRemoveClasses: 'bg-emerald-700 bg-slate-700',
-            badgeAddClass: 'bg-orange-600',
-            backgroundImages: INDEX_BG_IMAGES
+    function loadTemperatureCard($, containerSelector, callback) {
+        var container = $(containerSelector);
+        container.load(withVersion('partials/temperature-card.html'), function (response, status, xhr) {
+            if (status === 'error') {
+                console.error('氣溫卡片載入失敗:', xhr.status, xhr.statusText);
+                container.html('<div class="lg:col-span-5 rounded-3xl border border-red-200 p-5 text-sm text-red-600">氣溫卡片載入失敗，請稍後再試。</div>');
+            }
+            callback(status !== 'error');
         });
-        initTrainBoard($, '#index-train-board-container');
+    }
 
-        var weatherApiUrl = 'https://weather-now.jhliao0408.workers.dev/';
-
+    function initCurrentWeatherBoard($, containerSelector) {
         function getWeatherTheme(weatherText) {
             if (!weatherText) {
                 return { icon: '<i class="fa-solid fa-cloud text-slate-400"></i>', bgClass: 'bg-white' };
@@ -499,18 +501,32 @@
 
         function fetchWeatherData() {
             $.ajax({
-                url: weatherApiUrl,
+                url: CURRENT_WEATHER_API_URL,
                 method: 'GET',
                 dataType: 'json',
                 success: function (response) {
-                    if (response.success === "true" || response.success === true) {
-                        var station = response.records.Station[0];
+                    try {
+                        if (!response || (response.success !== "true" && response.success !== true)) {
+                            throw new Error('即時氣象資料回傳失敗');
+                        }
+                        var station = response.records?.Station?.[0];
+                        if (!station?.GeoInfo || !station.WeatherElement ||
+                            !Number.isFinite(new Date(station.ObsTime?.DateTime).getTime())) {
+                            throw new Error('即時氣象資料格式錯誤');
+                        }
+                        function formatTemperature(value) {
+                            if (value === null || value === undefined || String(value).trim() === '' ||
+                                !Number.isFinite(Number(value))) {
+                                throw new Error('即時氣溫資料格式錯誤');
+                            }
+                            return Number(value).toFixed(1);
+                        }
                         var countyName = station.GeoInfo.CountyName;
                         var townName = station.GeoInfo.TownName;
                         var weatherText = station.WeatherElement.Weather;
-                        var currentTemp = parseFloat(station.WeatherElement.AirTemperature).toFixed(1);
-                        var highTemp = parseFloat(station.WeatherElement.DailyExtreme.DailyHigh.TemperatureInfo.AirTemperature).toFixed(1);
-                        var lowTemp = parseFloat(station.WeatherElement.DailyExtreme.DailyLow.TemperatureInfo.AirTemperature).toFixed(1);
+                        var currentTemp = formatTemperature(station.WeatherElement.AirTemperature);
+                        var highTemp = formatTemperature(station.WeatherElement.DailyExtreme?.DailyHigh?.TemperatureInfo?.AirTemperature);
+                        var lowTemp = formatTemperature(station.WeatherElement.DailyExtreme?.DailyLow?.TemperatureInfo?.AirTemperature);
                         var obsTimeFormatted = formatObsTime(station.ObsTime.DateTime);
                         var theme = getWeatherTheme(weatherText);
                         var observationDate = new Date(station.ObsTime.DateTime);
@@ -527,7 +543,8 @@
                         $('#card-weather').removeClass('border-slate-200/80').addClass(theme.bgClass);
                         $('#weather-loading').addClass('hidden');
                         $('#weather-content').removeClass('hidden');
-                    } else {
+                    } catch (error) {
+                        console.error('氣象資料讀取錯誤:', error);
                         showWeatherError();
                     }
                 },
@@ -537,6 +554,28 @@
                 }
             });
         }
+
+        var container = $(containerSelector);
+        container.load(withVersion('partials/current-weather-board.html'), function (response, status, xhr) {
+            if (status === 'error') {
+                console.error('氣象看板載入失敗:', xhr.status, xhr.statusText);
+                container.html('<div class="mb-8 rounded-3xl border border-red-200 p-5 text-sm text-red-600">氣象看板載入失敗，請稍後再試。</div>');
+                return;
+            }
+            loadTemperatureCard($, '#current-weather-temperature-card', function () {
+                fetchWeatherData();
+            });
+        });
+    }
+
+    function initIndexPage($) {
+        loadSharedLayout($, {
+            badgeText: '智慧行動生活+',
+            badgeRemoveClasses: 'bg-emerald-700 bg-slate-700',
+            badgeAddClass: 'bg-orange-600',
+            backgroundImages: INDEX_BG_IMAGES
+        });
+        initTrainBoard($, '#index-train-board-container');
 
         function updateCurrentCourse() {
             $.getJSON('jsons/schedule.json', function (schedule) {
@@ -684,7 +723,7 @@
             });
         }
 
-        fetchWeatherData();
+        initCurrentWeatherBoard($, '#index-current-weather-board');
         updateCurrentCourse();
         setInterval(updateCurrentCourse, 60000);
     }
@@ -1605,6 +1644,8 @@
             badgeAddClass: 'bg-yellow-500',
             backgroundImages: HEADER_BG_IMAGES
         });
+
+        initCurrentWeatherBoard($, '#weather-current-weather-board');
 
         // 👇 請改成你自己的 Cloudflare Worker 網址（不要在結尾加斜線 /）
         const WORKER_URL = 'https://weather-kao.jhliao0408.workers.dev';

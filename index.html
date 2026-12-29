@@ -63,122 +63,8 @@
         </div>
 
         <!-- 🌦️【即時氣象資訊看板】 -->
-        <div class="bg-blue-50 rounded-3xl shadow-sm border border-blue-200/70 overflow-hidden mb-8">
-            
-            <!-- 區塊標題 -->
-            <div class="p-6 md:p-8 border-b border-blue-200/80 bg-gradient-to-r from-blue-100/90 to-blue-50">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-3xl font-extrabold text-slate-800 flex items-center gap-3">
-                            <i class="fa-solid fa-cloud-sun-rain text-blue-500"></i>
-                            <span class="text-xl md:text-2xl lg:text-3xl" id="display-location">高雄市前鎮區 - 即時氣象</span>
-                        </h2>
-                        <p class="mt-2 text-slate-500 text-base md:text-lg">勞動部勞動力發展署高屏澎東分署周邊即時氣候觀測</p>
-                    </div>
-                    <span class="text-sm text-slate-400 font-semibold self-start md:self-center bg-slate-100/80 px-4 py-2 rounded-full border border-slate-200/50" id="weather-update-time">
-                        <i class="fa-solid fa-clock mr-1 text-slate-400"></i>更新時間：更新中...
-                    </span>
-                </div>
-            </div>
-
-            <!-- 氣象卡片展示區 -->
-            <div class="p-6 md:p-8">
-                <!-- 載入中動畫 -->
-                <div id="weather-loading" class="flex flex-col items-center justify-center py-16 text-slate-400 text-lg">
-                    <i class="fa-solid fa-circle-notch fa-spin fa-3x text-emerald-600 mb-4"></i>
-                    <span class="font-medium">正在為您取得最新氣象觀測數據...</span>
-                </div>
-
-                <!-- 🎛️ 響應式佈局：統一採用 12 欄網格。大於 lg (1024px) 桌機端並排，小於 lg（含手機、平板）採 7:5 左右並排 -->
-                <div id="weather-content" class="hidden grid grid-cols-12 gap-4 lg:gap-6">
-                    
-                    <!-- 👈 左側容器：小於 lg 佔 7/12 (col-span-7)；大於等於 lg 將此包裹消解 (lg:contents) -->
-                    <div class="col-span-7 lg:contents flex flex-col gap-4">
-                        
-                        <!-- 1️⃣ 目前天氣卡片 (大卡片，桌機佔 5 欄) -->
-                        <div id="card-weather" class="weather-card-transition lg:col-span-5 rounded-3xl p-5 md:p-8 shadow-sm border border-slate-200/60 flex flex-col justify-start hover:shadow-xl hover:-translate-y-1 relative overflow-hidden h-[140px] lg:h-[300px]">
-                            <!-- 背景大圖示裝飾 -->
-                            <div class="absolute -right-8 -bottom-8 opacity-10 text-[120px] lg:text-[200px]" id="weather-bg-icon">
-                                <i class="fa-solid fa-cloud"></i>
-                            </div>
-                            
-                            <div class="relative">
-                                <span class="text-[10px] font-black tracking-widest text-slate-400/85 uppercase block mb-0.5 md:mb-1">CURRENT STATUS</span>
-                                <h3 class="text-xs md:text-sm lg:text-xl font-bold text-slate-600">目前天氣</h3>
-                            </div>
-                            
-                            <div class="flex items-center justify-start gap-3 mt-1 lg:mt-4 relative z-10">
-                                <div class="text-6xl md:text-8xl lg:text-9xl drop-shadow-sm leading-none shrink-0" id="info-icon" aria-hidden="true">
-                                    <i class="fa-solid fa-cloud"></i>
-                                </div>
-                                <span class="text-xl md:text-3xl lg:text-5xl font-black text-slate-800 tracking-tight" id="info-weather-text">--</span>
-                            </div>
-                        </div>
-
-                        <!-- 2️⃣ 目前溫度卡片 (大卡片，桌機佔 5 欄) -->
-                        <div class="bg-gradient-to-br from-slate-50 to-slate-100/50 weather-card-transition lg:col-span-5 rounded-3xl p-5 md:p-8 shadow-sm border border-slate-200/60 flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 relative overflow-hidden h-[140px] lg:h-[300px]">
-                            <!-- 背景溫度裝飾圖示 -->
-                            <div class="absolute -right-6 -bottom-6 opacity-[0.03] text-[120px] lg:text-[200px] text-teal-600">
-                                <i class="fa-solid fa-temperature-half"></i>
-                            </div>
-
-                            <div>
-                                <span class="text-[10px] font-black tracking-widest text-slate-400/85 uppercase block mb-0.5 md:mb-1">TEMPERATURE</span>
-                                <h3 class="text-xs md:text-sm lg:text-xl font-bold text-slate-600">目前氣溫</h3>
-                            </div>
-
-                            <div class="flex items-baseline justify-between mt-1 lg:mt-4 relative z-10">
-                                <div class="flex items-baseline">
-                                    <span class="text-3xl md:text-6xl lg:text-8xl font-black text-slate-800 tracking-tighter" id="info-temp">--</span>
-                                    <span class="text-lg md:text-3xl lg:text-4xl font-extrabold text-slate-400 ml-1">°C</span>
-                                </div>
-                                <div class="text-slate-300 text-3xl md:text-5xl lg:text-7xl">
-                                    <i class="fa-solid fa-thermometer"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- 👉 右側：當日高低溫合併小卡片 (小於 lg 佔 5/12，大於等於 lg 佔 2 欄) -->
-                    <div class="col-span-5 lg:col-span-2 bg-white weather-card-transition rounded-3xl p-4 lg:p-6 shadow-sm border border-slate-200/60 flex flex-col justify-between hover:shadow-lg hover:-translate-y-0.5 h-[296px] lg:h-[300px]">
-                        
-                        <!-- 頂部標題 -->
-                        <div>
-                            <span class="text-[10px] font-black tracking-widest text-slate-400/85 uppercase block mb-0.5 md:mb-1">EXTREMES</span>
-                            <h3 class="text-xs md:text-sm lg:text-lg font-bold text-slate-600 mb-2 lg:mb-4">當日高低溫</h3>
-                        </div>
-
-                        <!-- 垂直兩等分極值 -->
-                        <div class="flex flex-col gap-3 lg:gap-4 justify-center h-full">
-                            <!-- 最高溫 -->
-                            <div class="flex flex-col sm:flex-row items-center gap-2 lg:gap-4 bg-red-50/50 border border-red-100/30 rounded-2xl p-2.5 lg:p-3">
-                                <div class="w-8 h-8 lg:w-10 lg:h-10 rounded-xl bg-red-500 text-white flex items-center justify-center text-xs lg:text-lg">
-                                    <i class="fa-solid fa-arrow-up"></i>
-                                </div>
-                                <div class="flex flex-col text-center sm:text-left">
-                                    <span class="text-[9px] lg:text-xs font-bold text-red-500">最高溫</span>
-                                    <span class="text-base md:text-lg lg:text-2xl font-black text-slate-800" id="info-high">--</span>
-                                </div>
-                            </div>
-
-                            <!-- 最低溫 -->
-                            <div class="flex flex-col sm:flex-row items-center gap-2 lg:gap-4 bg-blue-50/50 border border-blue-100/30 rounded-2xl p-2.5 lg:p-3">
-                                <div class="w-8 h-8 lg:w-10 lg:h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center text-xs lg:text-lg">
-                                    <i class="fa-solid fa-arrow-down"></i>
-                                </div>
-                                <div class="flex flex-col text-center sm:text-left">
-                                    <span class="text-[9px] lg:text-xs font-bold text-blue-500">最低溫</span>
-                                    <span class="text-base md:text-lg lg:text-2xl font-black text-slate-800" id="info-low">--</span>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-            </div>
-
+        <div id="index-current-weather-board">
+            <div class="py-8 text-center text-slate-500" role="status">氣象看板載入中...</div>
         </div>
 
         <!-- 🔗【全新導航功能區塊】：子卡片背景水印圖示、字體放大且並排，前置圖示增強識別度 -->
@@ -305,7 +191,7 @@
 
     <!-- jQuery 引用 -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="assets/site.min.js?v=202612081133"></script>
+    <script src="assets/site.min.js?v=202612291705"></script>
 </body>
 
 </html>
