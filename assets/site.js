@@ -975,6 +975,15 @@
         initKaohsiungEvents();
     }
 
+    function initHospitalKaoPage($) {
+        loadSharedLayout($, {
+            badgeText: '高雄市醫療機構查詢',
+            badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
+            badgeAddClass: 'bg-yellow-500',
+            backgroundImages: HEADER_BG_IMAGES
+        });
+    }
+
     function initWeatherKaoPage($) {
         loadSharedLayout($, {
             badgeText: '高雄市一週天氣預報',
@@ -2177,6 +2186,7 @@
             'page-month': initMonthPage,
             'page-location': initLocationPage,
             'page-activity-kao': initActivityKaoPage,
+            'page-hospital-kao': initHospitalKaoPage,
             'page-weather-kao': initWeatherKaoPage,
             'page-mrt': initMRTPage,
             'page-library': initLibraryPage
