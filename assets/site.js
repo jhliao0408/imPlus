@@ -1,4 +1,5 @@
 (function () {
+
     var HEADER_BG_IMAGES = [
         "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
         "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
@@ -300,8 +301,8 @@
     }
 
     function initTrainBoard($, containerSelector) {
-        var mrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/';
-        var lrtApiUrl = 'https://rapid-paper-0444.jhliao0408.workers.dev/?system=KLRT&station=C4';
+        var mrtApiUrl = 'https://mrt-lrt-kao.jhliao0408.workers.dev/';
+        var lrtApiUrl = 'https://mrt-lrt-kao.jhliao0408.workers.dev/?system=KLRT&station=C4';
         var refreshTimer = null;
 
         function getNowTime() {
@@ -427,7 +428,7 @@
         });
         initTrainBoard($, '#index-train-board-container');
 
-        var weatherApiUrl = 'https://spring-feather-be71.jhliao0408.workers.dev/';
+        var weatherApiUrl = 'https://weather-now.jhliao0408.workers.dev/';
 
         function getWeatherTheme(weatherText) {
             if (!weatherText) {
@@ -981,10 +982,249 @@
             badgeAddClass: 'bg-yellow-500',
             backgroundImages: HEADER_BG_IMAGES
         });
+
+        // 👇 請改成你自己的 Cloudflare Worker 網址（不要在結尾加斜線 /）
+        const WORKER_URL = 'https://weather-kao.jhliao0408.workers.dev';
+
+        // 高雄市常用預設行政區（讀取全部資料後會自動以 API 回傳清單更新）
+        const DEFAULT_DISTRICT = '前鎮區';
+        const contentArea = document.getElementById('contentArea');
+
+        let allLocations = [];
+        let updateTimeText = '更新中...';
+
+        // 依天氣描述關鍵字回傳對應 Emoji 圖示
+        function getWeatherEmoji(wxText = '', isNight = false) {
+            if (wxText.includes('雷')) return '⛈️';
+            if (wxText.includes('雨')) return '🌧️';
+            if (wxText.includes('陰')) return '☁️';
+            if (wxText.includes('多雲') && wxText.includes('晴')) return isNight ? '🌙' : '⛅';
+            if (wxText.includes('多雲')) return '⛅';
+            if (wxText.includes('晴')) return isNight ? '🌙' : '☀️';
+            return isNight ? '🌙' : '🌤️';
+        }
+
+        // 格式化時間字串：回傳 { label: "12/28 週一", period: "晚上", isNight: true }
+        function formatPeriod(startTimeStr) {
+            const date = new Date(startTimeStr);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const weekDays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+            const weekDay = weekDays[date.getDay()];
+            const hour = date.getHours();
+            const isNight = hour >= 18 || hour < 6;
+            return {
+                label: `${month}/${day} ${weekDay}`,
+                period: isNight ? '晚上' : '白天',
+                isNight
+            };
+        }
+
+        // 從 WeatherElement 陣列中依名稱取得對應元素資料
+        function findElement(elements, names) {
+            if (!Array.isArray(elements)) return null;
+            return elements.find(el => names.includes(el.ElementName));
+        }
+
+        // 從 ElementValue 物件取出第一個符合的欄位值
+        function getVal(timeEntry, candidateKeys) {
+            const ev = timeEntry?.ElementValue?.[0] || {};
+            for (const key of candidateKeys) {
+                if (ev[key] !== undefined && ev[key] !== null && ev[key] !== '') {
+                    return ev[key];
+                }
+            }
+            return '-';
+        }
+
+        // 渲染單一行政區的天氣畫面
+        function renderDistrict(locationObj) {
+            if (!locationObj) {
+                contentArea.innerHTML = `<div class="status-box error-box">找不到該行政區的天氣資料。</div>`;
+                return;
+            }
+
+            const elements = locationObj.WeatherElement || [];
+
+            const tEl = findElement(elements, ['平均溫度', '溫度']);
+            const maxTEl = findElement(elements, ['最高溫度']);
+            const minTEl = findElement(elements, ['最低溫度']);
+            const popEl = findElement(elements, ['12小時降雨機率', '降雨機率']);
+            const wxEl = findElement(elements, ['天氣現象']);
+            const rhEl = findElement(elements, ['平均相對濕度', '相對濕度']);
+            const uviEl = findElement(elements, ['紫外線指數']);
+            const ciEl = findElement(elements, ['最大舒適度指數', '最小舒適度指數', '舒適度指數']);
+            const wsEl = findElement(elements, ['風速']);
+
+            const times = (tEl?.Time || wxEl?.Time || []);
+            if (times.length === 0) {
+                contentArea.innerHTML = `<div class="status-box error-box">目前無預報時段資料。</div>`;
+                return;
+            }
+
+            // 整理當下（第 0 筆）重點資料
+            const nowInfo = formatPeriod(times[0].StartTime);
+            const nowT = getVal(tEl?.Time?.[0], ['Temperature']);
+            const nowMaxT = getVal(maxTEl?.Time?.[0], ['MaxTemperature']);
+            const nowMinT = getVal(minTEl?.Time?.[0], ['MinTemperature']);
+            const nowPop = getVal(popEl?.Time?.[0], ['ProbabilityOfPrecipitation']);
+            const nowWx = getVal(wxEl?.Time?.[0], ['Weather']);
+            const nowRh = getVal(rhEl?.Time?.[0], ['RelativeHumidity']);
+            const nowUvi = getVal(uviEl?.Time?.[0], ['UVIndex']);
+            const nowCi = getVal(ciEl?.Time?.[0], ['MaxComfortIndexDescription', 'MinComfortIndexDescription', 'ComfortIndexDescription']);
+            const nowWs = getVal(wsEl?.Time?.[0], ['BeaufortScale', 'WindSpeed']);
+
+            const heroEmoji = getWeatherEmoji(nowWx, nowInfo.isNight);
+
+            // 依日期彙整白天與晚上預報，避免重複顯示日期。
+            const forecastsByDate = new Map();
+            times.forEach((timeItem, idx) => {
+                const p = formatPeriod(timeItem.StartTime);
+                if (!forecastsByDate.has(p.label)) {
+                    forecastsByDate.set(p.label, { day: null, night: null });
+                }
+                const wx = getVal(wxEl?.Time?.[idx], ['Weather']);
+                const pop = getVal(popEl?.Time?.[idx], ['ProbabilityOfPrecipitation']);
+                const maxT = getVal(maxTEl?.Time?.[idx], ['MaxTemperature']);
+                const minT = getVal(minTEl?.Time?.[idx], ['MinTemperature']);
+                forecastsByDate.get(p.label)[p.isNight ? 'night' : 'day'] = {
+                    wx,
+                    pop: pop === '-' ? '-' : `${pop}%`,
+                    maxT,
+                    minT,
+                    emoji: getWeatherEmoji(wx, p.isNight)
+                };
+            });
+
+            const renderForecastPeriod = (forecast) => forecast ? `
+        <div class="forecast-period">
+          <div class="forecast-weather">
+            <span class="forecast-icon">${forecast.emoji}</span>
+            <span>${forecast.wx}</span>
+          </div>
+          <div class="forecast-details">
+            <span>降雨 ${forecast.pop}</span>
+            <span class="forecast-temp">${forecast.minT}° / ${forecast.maxT}°C</span>
+          </div>
+        </div>
+      ` : '<span class="forecast-details">—</span>';
+
+            const rowsHtml = Array.from(forecastsByDate, ([date, forecast]) => `
+        <div class="forecast-row">
+          <div class="forecast-date">${date}</div>
+          ${renderForecastPeriod(forecast.day)}
+          ${renderForecastPeriod(forecast.night)}
+        </div>
+      `).join('');
+
+            // 輸出第二層 + 第三層
+            contentArea.innerHTML = `
+        <section class="hero-card ${nowInfo.isNight ? 'night' : ''}">
+          <div class="hero-top">
+            <div class="hero-location">
+            <span>目前顯示</span>
+              <select id="districtSelect" aria-label="選擇行政區">
+                ${allLocations.map(loc => `<option value="${loc.LocationName}" ${loc.LocationName === locationObj.LocationName ? 'selected' : ''}>${loc.LocationName}</option>`).join('')}
+              </select>
+            </div>
+            <span class="hero-period">${nowInfo.label} ${nowInfo.period}</span>
+          </div>
+
+          <div class="hero-top">
+            <span class="hero-comfort">${nowCi !== '-' ? nowCi : ''}</span>
+            <span class="update-time">${updateTimeText}</span>
+          </div>
+
+          <div class="hero-main">
+            <div class="hero-icon">${heroEmoji}</div>
+            <div>
+              <div class="hero-temp">${nowT}°C</div>
+              <div class="hero-desc">${nowWx}</div>
+              <div class="hero-range">最高 ${nowMaxT}°C / 最低 ${nowMinT}°C</div>
+            </div>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-item">
+              <div class="metric-label">降雨機率</div>
+              <div class="metric-value">💧 ${nowPop === '-' ? '-' : nowPop + '%'}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">相對濕度</div>
+              <div class="metric-value">${nowRh === '-' ? '-' : nowRh + '%'}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">紫外線指數</div>
+              <div class="metric-value">${nowUvi}</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">風速（蒲福風級）</div>
+              <div class="metric-value">${nowWs === '-' ? '-' : nowWs + ' 級'}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="forecast-card">
+          <h2 class="section-title">未來一週預報（白天 / 晚上）</h2>
+          <div class="forecast-list">
+            <div class="forecast-header">
+              <span>日期</span>
+              <span>白天</span>
+              <span>晚上</span>
+            </div>
+            ${rowsHtml}
+          </div>
+        </section>
+      `;
+        }
+
+        // 載入高雄市全部行政區資料（利用 Worker 30 分鐘快取，切換行政區免重新連線）
+        async function initWeather() {
+            try {
+                const res = await fetch(WORKER_URL);
+                if (!res.ok) {
+                    throw new Error(`HTTP 狀態碼 ${res.status}`);
+                }
+
+                const data = await res.json();
+                if (!Array.isArray(data) || data.length === 0) {
+                    throw new Error('回傳的 Location 陣列為空，請確認 Worker 設定。');
+                }
+
+                allLocations = data;
+
+                const matched = allLocations.find(loc => loc.LocationName === DEFAULT_DISTRICT) || allLocations[0];
+
+                // 顯示更新時間
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                updateTimeText = `更新 ${hh}:${mm}`;
+
+                renderDistrict(matched);
+            } catch (err) {
+                updateTimeText = '連線失敗';
+                contentArea.innerHTML = `
+          <div class="status-box error-box">
+            <strong>無法取得天氣資料</strong><br />
+            <small>${err.message}</small><br /><br />
+            <small>請確認程式碼中的 <code>WORKER_URL</code> 是否已改成你自己的 Cloudflare Worker 網址。</small>
+          </div>
+        `;
+            }
+        }
+
+        // 切換行政區時即時重新渲染
+        contentArea.addEventListener('change', (e) => {
+            if (e.target.id !== 'districtSelect') return;
+            const selectedName = e.target.value;
+            renderDistrict(allLocations.find(loc => loc.LocationName === selectedName));
+        });
+
+        initWeather();
     }
 
     function initKaohsiungEvents() {
-        var apiUrl = 'https://sparkling-hill-47f8.jhliao0408.workers.dev/';
+        var apiUrl = 'https://activity-kao.jhliao0408.workers.dev/';
         var loading = document.getElementById('events-loading');
         var error = document.getElementById('events-error');
         var errorMessage = document.getElementById('events-error-message');
@@ -1438,7 +1678,7 @@
             backgroundImages: HEADER_BG_IMAGES
         });
 
-        var API_URL = 'https://fancy-pine-1887.jhliao0408.workers.dev/';
+        var API_URL = 'https://library-kao.jhliao0408.workers.dev/';
         var rawLibraries = [];
         var filteredLibraries = [];
         var selectedDistrict = '全部';
