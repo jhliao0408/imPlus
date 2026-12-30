@@ -506,30 +506,30 @@
                 dataType: 'json',
                 success: function (response) {
                     try {
-                        if (!response || (response.success !== "true" && response.success !== true)) {
-                            throw new Error('即時氣象資料回傳失敗');
-                        }
-                        var station = response.records?.Station?.[0];
-                        if (!station?.GeoInfo || !station.WeatherElement ||
-                            !Number.isFinite(new Date(station.ObsTime?.DateTime).getTime())) {
+                        var station = response && Array.isArray(response.stations) && response.stations[0];
+                        if (!station || typeof station.county !== 'string' || !station.county.trim() ||
+                            typeof station.town !== 'string' || !station.town.trim() ||
+                            typeof station.weather !== 'string' || !station.weather.trim() ||
+                            typeof station.obsTime !== 'string' || !station.obsTime.trim() ||
+                            !Number.isFinite(new Date(station.obsTime).getTime())) {
                             throw new Error('即時氣象資料格式錯誤');
                         }
                         function formatTemperature(value) {
-                            if (value === null || value === undefined || String(value).trim() === '' ||
+                            if ((typeof value !== 'string' && typeof value !== 'number') || String(value).trim() === '' ||
                                 !Number.isFinite(Number(value))) {
                                 throw new Error('即時氣溫資料格式錯誤');
                             }
                             return Number(value).toFixed(1);
                         }
-                        var countyName = station.GeoInfo.CountyName;
-                        var townName = station.GeoInfo.TownName;
-                        var weatherText = station.WeatherElement.Weather;
-                        var currentTemp = formatTemperature(station.WeatherElement.AirTemperature);
-                        var highTemp = formatTemperature(station.WeatherElement.DailyExtreme?.DailyHigh?.TemperatureInfo?.AirTemperature);
-                        var lowTemp = formatTemperature(station.WeatherElement.DailyExtreme?.DailyLow?.TemperatureInfo?.AirTemperature);
-                        var obsTimeFormatted = formatObsTime(station.ObsTime.DateTime);
+                        var countyName = station.county;
+                        var townName = station.town;
+                        var weatherText = station.weather;
+                        var currentTemp = formatTemperature(station.airTemperature);
+                        var highTemp = formatTemperature(station.dailyHigh);
+                        var lowTemp = formatTemperature(station.dailyLow);
+                        var obsTimeFormatted = formatObsTime(station.obsTime);
                         var theme = getWeatherTheme(weatherText);
-                        var observationDate = new Date(station.ObsTime.DateTime);
+                        var observationDate = new Date(station.obsTime);
                         var isNight = observationDate.getHours() >= 18 || observationDate.getHours() < 6;
 
                         $('#display-location').text(countyName + townName + ' - 即時氣象');
