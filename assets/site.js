@@ -1093,9 +1093,9 @@
             [824, 1561, [['C25', '新上國小']]], [916, 1561, [['C26', '大順民族']]],
             [985, 1574, [['C27', '灣仔內']]], [1029, 1622, [['C28', '高雄高工']]],
             [1029, 1678, [['C29', '樹德家商']]], [1029, 1733, [['C30', '科工館']]],
-            [1029, 1813, [['C31', '聖功醫院']]], [1029, 1873, [['C32', '凱旋公園']]],
-            [1029, 1931, [['C33', '衛生局']]], [1029, 1992, [['C34', '五權國小']]],
-            [1029, 2055, [['C35', '凱旋武昌']]], [1029, 2115, [['C36', '凱旋二聖']]],
+            [1029, 1813, [['C31', '聖功醫院']]], [1029, 1906, [['C32', '凱旋公園']]],
+            [1029, 1967, [['C33', '衛生局']]], [1029, 2024, [['C34', '五權國小']]],
+            [1029, 2103, [['C35', '凱旋武昌']]], [1029, 2159, [['C36', '凱旋二聖']]],
             [1029, 2248, [['C37', '輕軌機廠']]]
         ];
         var requestId = 0;
@@ -1165,8 +1165,8 @@
                             typeof estimate !== 'number' || !Number.isFinite(estimate) || estimate < 0) {
                             time.textContent = '暫無到站預估';
                         } else {
-                            time.className = estimate === 0 ? 'font-extrabold text-green-700' :
-                                estimate === 1 ? 'font-extrabold text-red-500' : 'font-bold text-amber-600';
+                            time.className = estimate === 0 ? 'font-extrabold text-green-700 animate-pulse motion-reduce:animate-none' :
+                                estimate === 1 ? 'font-extrabold text-red-500 animate-pulse motion-reduce:animate-none' : 'font-bold text-amber-600';
                             time.textContent = estimate === 0 ? '進站中' : estimate === 1 ? '不到 1 分鐘' : estimate + ' 分鐘內';
                         }
                         row.append(direction, time);
@@ -2575,7 +2575,7 @@
     }
     function initMRTPage($) {
         loadSharedLayout($, {
-            badgeText: '高雄捷運輕軌系統圖',
+            badgeText: '高雄捷運輕軌到站時間查詢',
             badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
             badgeAddClass: 'bg-yellow-500',
             backgroundImages: HEADER_BG_IMAGES
