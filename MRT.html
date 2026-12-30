@@ -19,7 +19,7 @@
     <!-- 引入 Tailwind CSS 進行精美 UI 渲染 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="assets/site.min.css?v=202612071133">
+    <link rel="stylesheet" href="assets/site.min.css?v=202612301305">
 </head>
 
 <body class="bg-slate-50 min-h-screen pb-12 page-mrt">
@@ -29,32 +29,37 @@
 
     <!-- 主要內容區塊 -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div id="location-train-board-container" class="no-print mb-6">
-            <div class="bg-slate-50 border-b border-slate-200 py-3">
-                <div class="flex items-center justify-center py-4 text-slate-400 text-sm w-full">
-                    <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> 看板載入中...
-                </div>
-            </div>
-        </div>
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
             <div class="p-4 md:p-6">
                 <h2 class="text-2xl md:text-3xl font-bold text-slate-800 flex items-center gap-3">
                     <i class="fa-solid fa-subway text-emerald-600"></i>
                     <span>高雄捷運輕軌系統圖</span>
                 </h2>
+                <p class="mt-4 rounded-xl border-2 border-amber-400 bg-amber-100 px-4 py-3 text-lg font-extrabold text-amber-950 md:text-xl">點選圖上的站點可查詢列車到站資訊</p>
+                <div class="mt-3 flex flex-wrap items-center gap-3">
+                    <label for="map-station-select" class="font-semibold text-slate-700">選擇站點查詢</label>
+                    <select id="map-station-select" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700">
+                        <option value="">請選擇站點</option>
+                    </select>
+                    <a href="images/MRT/MRTMap.jpg" target="_blank" rel="noopener" class="text-sm font-semibold text-blue-700 underline">開啟原圖</a>
+                </div>
             </div>
 
             <div class="px-2 pb-2 md:px-4 md:pb-4">
-                <a href="images/MRT/MRTMap.jpg" target="_blank" rel="noopener"
-                    class="block rounded-xl overflow-hidden border border-slate-100 bg-white"
-                    title="點擊開啟原圖">
-                    <img src="images/MRT/MRTMap.jpg"
+                <div class="mrt-map-scroll rounded-xl border border-slate-100 bg-white">
+                    <div class="mrt-map" id="mrt-map">
+                        <img src="images/MRT/MRTMap.jpg"
                         alt="高雄捷運與輕軌營運系統圖"
                         class="w-full h-auto block"
                         loading="eager">
-                </a>
+                    </div>
+                </div>
             </div>
         </div>
+        <section id="map-arrivals" class="mrt-arrivals hidden" aria-label="站點到站資訊" aria-live="polite">
+            <button id="map-arrivals-close" type="button" class="mrt-arrivals-close rounded-lg px-3 py-1 text-slate-600 hover:bg-slate-100" aria-label="關閉到站資訊">✕</button>
+            <div id="map-arrivals-content"></div>
+        </section>
     </main>
 
     <!-- 頁尾（與其他頁面一致：從 partials/footer.html 載入） -->
@@ -62,7 +67,7 @@
 
     <!-- jQuery 與共用腳本（與其他頁面一致） -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="assets/site.min.js?v=202612301215"></script>
+    <script src="assets/site.min.js?v=202612301305"></script>
 </body>
 
 </html>

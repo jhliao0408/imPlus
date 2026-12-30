@@ -2,6 +2,71 @@ body {
     font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
+.page-mrt .mrt-map-scroll {
+    overflow-x: auto;
+}
+
+.page-mrt .mrt-map {
+    position: relative;
+    min-width: 800px;
+}
+
+.page-mrt .mrt-option-red {
+    background-color: #fee2e2;
+    color: #7f1d1d;
+}
+
+.page-mrt .mrt-option-orange {
+    background-color: #ffedd5;
+    color: #7c2d12;
+}
+
+.page-mrt .mrt-option-light-rail {
+    background-color: #d1fae5;
+    color: #064e3b;
+}
+
+.page-mrt .mrt-map-station {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+}
+
+.page-mrt .mrt-map-station:hover,
+.page-mrt .mrt-map-station:focus-visible,
+.page-mrt .mrt-map-station.is-selected {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+    z-index: 1;
+}
+
+.page-mrt .mrt-arrivals-close {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    z-index: 1;
+}
+
+.page-mrt .mrt-arrivals {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 40;
+    width: min(420px, calc(100vw - 2rem));
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+}
+
 .weather-card-transition {
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }

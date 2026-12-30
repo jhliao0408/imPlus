@@ -1049,6 +1049,195 @@
         initTrainBoard($, '#location-train-board-container');
     }
 
+    function initMRTStationMap() {
+        var map = document.getElementById('mrt-map');
+        var select = document.getElementById('map-station-select');
+        var panel = document.getElementById('map-arrivals');
+        var content = document.getElementById('map-arrivals-content');
+        var close = document.getElementById('map-arrivals-close');
+        if (!map || !select || !panel || !content || !close) return;
+
+        // Coordinates correspond to the 2060 × 2954 system map.
+        var stations = [
+            [778, 646, [['RK1', '岡山車站']]], [778, 720, [['R24', '岡山高醫']]],
+            [778, 793, [['R23', '橋頭火車站']]], [778, 865, [['R22A', '橋頭糖廠']]],
+            [778, 939, [['R22', '青埔']]], [778, 1010, [['R21', '都會公園']]],
+            [728, 1076, [['R20', '後勁']]], [683, 1145, [['R19', '楠梓科技園區']]],
+            [683, 1210, [['R18', '油廠國小']]], [683, 1276, [['R17', '世運']]],
+            [683, 1343, [['R16', '左營']]], [683, 1412, [['R15', '生態園區']]],
+            [683, 1483, [['R14', '巨蛋']]], [699, 1561, [['R13', '凹子底'], ['C24', '愛河之心']]],
+            [683, 1656, [['R12', '後驛']]], [683, 1735, [['R11', '高雄車站']]],
+            [683, 1866, [['R10', '美麗島'], ['O5', '美麗島']]], [683, 2050, [['R9', '中央公園']]],
+            [722, 2155, [['R8', '三多商圈']]], [790, 2245, [['R7', '獅甲']]],
+            [950, 2433, [['R6', '凱旋'], ['C3', '前鎮之星']]], [1000, 2530, [['R5', '前鎮高中']]],
+            [1058, 2615, [['R4A', '草衙']]], [1115, 2695, [['R4', '高雄國際機場']]],
+            [1185, 2790, [['R3', '小港']]],
+            [280, 1970, [['O1', '哈瑪星'], ['C14', '哈瑪星']]], [416, 1870, [['O2', '鹽埕埔']]],
+            [528, 1870, [['O4', '前金']]], [824, 1870, [['O6', '信義國小']]],
+            [924, 1870, [['O7', '文化中心']]], [1088, 1870, [['O8', '五塊厝']]],
+            [1220, 1870, [['O9', '苓雅運動園區']]], [1360, 1870, [['O10', '衛武營']]],
+            [1473, 1870, [['O11', '鳳山西站']]], [1585, 1870, [['O12', '鳳山']]],
+            [1680, 1870, [['O13', '大東']]], [1791, 1870, [['O14', '鳳山國中']]],
+            [1952, 1870, [['OT1', '大寮']]],
+            [1030, 2308, [['C1', '籬仔內']]], [1030, 2363, [['C2', '凱旋瑞田']]],
+            [874, 2508, [['C4', '凱旋中華']]], [708, 2508, [['C5', '夢時代']]],
+            [615, 2490, [['C6', '經貿園區']]], [559, 2409, [['C7', '軟體園區']]],
+            [515, 2342, [['C8', '高雄展覽館']]], [455, 2273, [['C9', '旅運中心']]],
+            [405, 2205, [['C10', '光榮碼頭']]], [363, 2149, [['C11', '真愛碼頭']]],
+            [320, 2095, [['C12', '駁二大義']]], [280, 2041, [['C13', '駁二蓬萊']]],
+            [280, 1875, [['C15', '壽山公園']]], [280, 1810, [['C16', '文武聖殿']]],
+            [280, 1744, [['C17', '鼓山區公所']]], [280, 1677, [['C18', '鼓山']]],
+            [280, 1609, [['C19', '馬卡道']]], [302, 1561, [['C20', '臺鐵美術館']]],
+            [370, 1561, [['C21', '美術館']]], [435, 1561, [['C21A', '內惟藝術中心']]],
+            [500, 1561, [['C22', '聯合醫院']]], [585, 1561, [['C23', '龍華國小']]],
+            [824, 1561, [['C25', '新上國小']]], [916, 1561, [['C26', '大順民族']]],
+            [985, 1574, [['C27', '灣仔內']]], [1029, 1622, [['C28', '高雄高工']]],
+            [1029, 1678, [['C29', '樹德家商']]], [1029, 1733, [['C30', '科工館']]],
+            [1029, 1813, [['C31', '聖功醫院']]], [1029, 1873, [['C32', '凱旋公園']]],
+            [1029, 1931, [['C33', '衛生局']]], [1029, 1992, [['C34', '五權國小']]],
+            [1029, 2055, [['C35', '凱旋武昌']]], [1029, 2115, [['C36', '凱旋二聖']]],
+            [1029, 2248, [['C37', '輕軌機廠']]]
+        ];
+        var requestId = 0;
+        var timer = null;
+        var selectedIndex = -1;
+        var buttons = [];
+
+        function stationLabel(group) {
+            return group.map(function (station) { return station[0] + ' ' + station[1]; }).join(' / ');
+        }
+
+        function loadArrivals() {
+            var currentId = ++requestId;
+            var group = stations[selectedIndex][2];
+            content.replaceChildren();
+            group.forEach(function (station) {
+                var line = station[0].startsWith('C') ? 'C' : station[0].startsWith('O') ? 'O' : 'R';
+                var colors = {
+                    R: { card: 'bg-red-50 border-red-200/80', badge: 'bg-red-600', arrow: 'text-red-500' },
+                    O: { card: 'bg-orange-50 border-orange-200/80', badge: 'bg-orange-600', arrow: 'text-orange-500' },
+                    C: { card: 'bg-emerald-50 border-emerald-200/80', badge: 'bg-emerald-600', arrow: 'text-emerald-500' }
+                }[line];
+                var section = document.createElement('div');
+                section.className = 'mb-3 last:mb-0 rounded-xl shadow-sm border p-4 ' + colors.card;
+                var heading = document.createElement('h3');
+                heading.className = 'flex items-center gap-2 border-b border-slate-200 pb-2 pr-10 mb-3 font-extrabold text-slate-800';
+                var badge = document.createElement('span');
+                badge.className = 'inline-flex items-center justify-center rounded-full w-6 h-6 text-xs font-black text-white ' + colors.badge;
+                badge.textContent = line;
+                var name = document.createElement('span');
+                name.textContent = station[1] + ' (' + station[0] + ')';
+                heading.append(badge, name);
+                var result = document.createElement('div');
+                result.className = 'flex flex-col gap-3 text-sm text-slate-600';
+                result.textContent = '正在查詢列車到站資訊...';
+                section.append(heading, result);
+                content.appendChild(section);
+
+                var url = new URL('https://mrt-lrt-kao.jhliao0408.workers.dev/');
+                url.searchParams.set('system', station[0].startsWith('C') ? 'KLRT' : 'KRTC');
+                url.searchParams.set('station', station[0]);
+                fetch(url.toString()).then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.json();
+                }).then(function (trains) {
+                    if (currentId !== requestId) return;
+                    if (!Array.isArray(trains)) throw new Error('列車資料格式錯誤');
+                    result.replaceChildren();
+                    if (!trains.length) {
+                        result.textContent = '目前暫無列車到站資訊';
+                        return;
+                    }
+                    trains.forEach(function (train) {
+                        var row = document.createElement('div');
+                        row.className = 'flex items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-lg p-2.5';
+                        var direction = document.createElement('span');
+                        direction.className = 'font-bold text-slate-700 flex items-center gap-1.5';
+                        var arrow = document.createElement('i');
+                        arrow.className = 'fa-solid fa-circle-arrow-right text-xs ' + colors.arrow;
+                        var directionText = document.createElement('span');
+                        directionText.textContent = train.TripHeadSign || '方向未提供';
+                        direction.append(arrow, directionText);
+                        var time = document.createElement('span');
+                        time.className = 'font-semibold text-slate-600';
+                        var estimate = train.EstimateTime;
+                        if ((train.ServiceStatus !== undefined && train.ServiceStatus !== 0) ||
+                            typeof estimate !== 'number' || !Number.isFinite(estimate) || estimate < 0) {
+                            time.textContent = '暫無到站預估';
+                        } else {
+                            time.className = estimate === 0 ? 'font-extrabold text-green-700' :
+                                estimate === 1 ? 'font-extrabold text-red-500' : 'font-bold text-amber-600';
+                            time.textContent = estimate === 0 ? '進站中' : estimate === 1 ? '不到 1 分鐘' : estimate + ' 分鐘內';
+                        }
+                        row.append(direction, time);
+                        result.appendChild(row);
+                    });
+                }).catch(function (error) {
+                    if (currentId !== requestId) return;
+                    console.error('站點到站資訊讀取失敗:', station[0], error);
+                    result.textContent = '無法取得到站資訊，請稍後再試。';
+                });
+            });
+        }
+
+        function chooseStation(index, optionValue) {
+            selectedIndex = index;
+            select.value = optionValue || index + ':' + stations[index][2][0][0];
+            buttons.forEach(function (button, buttonIndex) {
+                button.classList.toggle('is-selected', buttonIndex === index);
+            });
+            panel.classList.remove('hidden');
+            loadArrivals();
+            if (timer) clearInterval(timer);
+            timer = setInterval(loadArrivals, 60000);
+        }
+
+        stations.forEach(function (station, index) {
+            var label = stationLabel(station[2]);
+            station[2].forEach(function (route) {
+                var option = document.createElement('option');
+                option.value = index + ':' + route[0];
+                option.textContent = route[0] + ' ' + route[1];
+                if (station[2].length > 1) {
+                    option.textContent += '（轉乘 ' + station[2].filter(function (other) {
+                        return other !== route;
+                    }).map(function (other) { return other[0]; }).join('、') + '）';
+                }
+                option.className = route[0].startsWith('C') ? 'mrt-option-light-rail' :
+                    route[0].startsWith('O') ? 'mrt-option-orange' : 'mrt-option-red';
+                select.appendChild(option);
+            });
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'mrt-map-station';
+            button.style.left = (station[0] / 2060 * 100) + '%';
+            button.style.top = (station[1] / 2954 * 100) + '%';
+            button.title = label;
+            button.setAttribute('aria-label', label);
+            button.tabIndex = -1;
+            button.addEventListener('click', function () { chooseStation(index); });
+            map.appendChild(button);
+            buttons.push(button);
+        });
+        function closeArrivals() {
+            requestId++;
+            clearInterval(timer);
+            timer = null;
+            selectedIndex = -1;
+            select.value = '';
+            buttons.forEach(function (button) { button.classList.remove('is-selected'); });
+            panel.classList.add('hidden');
+        }
+        select.addEventListener('change', function () {
+            if (select.value === '') {
+                closeArrivals();
+            } else {
+                chooseStation(Number(select.value.split(':')[0]), select.value);
+            }
+        });
+        close.addEventListener('click', closeArrivals);
+    }
+
     function initActivityKaoPage($) {
         loadSharedLayout($, {
             badgeText: '高雄近期活動',
@@ -2391,7 +2580,7 @@
             badgeAddClass: 'bg-yellow-500',
             backgroundImages: HEADER_BG_IMAGES
         });
-        initTrainBoard($, '#location-train-board-container');
+        initMRTStationMap();
     }
 
     function initLibraryPage($) {
