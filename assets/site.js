@@ -31,7 +31,7 @@
         "116/03": { name: "116 年 03 月", days: 31, startWeekDay: 1 }
     };
 
-    var PARTIAL_VERSION = '202612021130';
+    var PARTIAL_VERSION = '202612300820';
     var CURRENT_WEATHER_API_URL = 'https://weather-now.jhliao0408.workers.dev/';
 
     function withVersion(path) {
@@ -431,7 +431,9 @@
         });
     }
 
-    function initCurrentWeatherBoard($, containerSelector) {
+    function initCurrentWeatherBoard($, containerSelector, districtSelector) {
+        var requestId = 0;
+        var previousThemeClass = '';
         function getWeatherTheme(weatherText) {
             if (!weatherText) {
                 return { icon: '<i class="fa-solid fa-cloud text-slate-400"></i>', bgClass: 'bg-white' };
@@ -490,40 +492,75 @@
             }
         }
 
-        function showWeatherError() {
+        function showWeatherError(message) {
             $('#weather-loading').html(
                 '<div class="text-red-500 font-semibold flex items-center gap-2">' +
                 '<i class="fa-solid fa-triangle-exclamation text-2xl animate-bounce"></i>' +
-                '氣象 API 連線異常，請稍後再試' +
+                message +
                 '</div>'
             );
         }
 
         function fetchWeatherData() {
+            var town = districtSelector ? $(districtSelector).val() : null;
+            var currentRequestId = ++requestId;
+            $('#weather-content').addClass('hidden');
+            $('#weather-loading').removeClass('hidden').html(
+                '<i class="fa-solid fa-circle-notch fa-spin fa-3x text-emerald-600 mb-4"></i>' +
+                '<span class="font-medium">正在為您取得最新氣象觀測數據...</span>'
+            );
+            if (town) {
+                $('#display-location').text('高雄市' + town + ' - 即時氣象');
+                $('#weather-station-description').text('高雄市即時氣候觀測');
+            }
+            $('#weather-update-time').text('更新時間：更新中...');
             $.ajax({
                 url: CURRENT_WEATHER_API_URL,
                 method: 'GET',
                 dataType: 'json',
+                data: town ? { town: town } : undefined,
                 success: function (response) {
+                    if (currentRequestId !== requestId) return;
                     try {
-                        var station = response && Array.isArray(response.stations) && response.stations[0];
-                        if (!station || typeof station.county !== 'string' || !station.county.trim() ||
-                            typeof station.town !== 'string' || !station.town.trim() ||
-                            typeof station.weather !== 'string' || !station.weather.trim() ||
-                            typeof station.obsTime !== 'string' || !station.obsTime.trim() ||
-                            !Number.isFinite(new Date(station.obsTime).getTime())) {
+                        if (!response || !Array.isArray(response.stations)) {
                             throw new Error('即時氣象資料格式錯誤');
                         }
-                        function formatTemperature(value) {
-                            if ((typeof value !== 'string' && typeof value !== 'number') || String(value).trim() === '' ||
-                                !Number.isFinite(Number(value))) {
-                                throw new Error('即時氣溫資料格式錯誤');
+                        if (response.stations.length === 0) {
+                            showWeatherError('該行政區目前無即時觀測資料');
+                            return;
+                        }
+                        function hasTemperature(value) {
+                            return (typeof value === 'string' || typeof value === 'number') &&
+                                String(value).trim() !== '' && Number.isFinite(Number(value));
+                        }
+                        function hasWeather(value) {
+                            return typeof value === 'string' && value.trim() !== '';
+                        }
+                        var station = null;
+                        var bestScore = 0;
+                        response.stations.forEach(function (item) {
+                            if (!item || typeof item.county !== 'string' || !item.county.trim() ||
+                                typeof item.town !== 'string' || !item.town.trim() ||
+                                (town && item.town !== town) ||
+                                typeof item.obsTime !== 'string' || !item.obsTime.trim() ||
+                                !Number.isFinite(new Date(item.obsTime).getTime())) return;
+                            var score = Number(hasWeather(item.weather)) + Number(hasTemperature(item.airTemperature)) +
+                                Number(hasTemperature(item.dailyHigh)) + Number(hasTemperature(item.dailyLow));
+                            if (score > bestScore) {
+                                bestScore = score;
+                                station = item;
                             }
-                            return Number(value).toFixed(1);
+                        });
+                        if (!station) {
+                            showWeatherError('該行政區目前無可用的即時觀測資料');
+                            return;
+                        }
+                        function formatTemperature(value) {
+                            return hasTemperature(value) ? Number(value).toFixed(1) : '--';
                         }
                         var countyName = station.county;
                         var townName = station.town;
-                        var weatherText = station.weather;
+                        var weatherText = hasWeather(station.weather) ? station.weather : '';
                         var currentTemp = formatTemperature(station.airTemperature);
                         var highTemp = formatTemperature(station.dailyHigh);
                         var lowTemp = formatTemperature(station.dailyLow);
@@ -533,24 +570,29 @@
                         var isNight = observationDate.getHours() >= 18 || observationDate.getHours() < 6;
 
                         $('#display-location').text(countyName + townName + ' - 即時氣象');
+                        if (districtSelector) {
+                            $('#weather-station-description').text(station.stationName ? '觀測站：' + station.stationName : '高雄市即時氣候觀測');
+                        }
                         $('#info-temp').text(currentTemp);
-                        $('#info-weather-text').text(weatherText);
-                        $('#info-high').text(highTemp + '°C');
-                        $('#info-low').text(lowTemp + '°C');
+                        $('#info-weather-text').text(weatherText || '--');
+                        $('#info-high').text(highTemp === '--' ? '--' : highTemp + '°C');
+                        $('#info-low').text(lowTemp === '--' ? '--' : lowTemp + '°C');
                         $('#weather-update-time').html('<i class="fa-solid fa-clock mr-1 text-slate-400"></i>更新時間：' + obsTimeFormatted);
-                        $('#info-icon').text(getWeatherEmoji(weatherText, isNight));
+                        $('#info-icon').text(weatherText ? getWeatherEmoji(weatherText, isNight) : '—');
                         $('#weather-bg-icon').html(theme.icon);
-                        $('#card-weather').removeClass('border-slate-200/80').addClass(theme.bgClass);
+                        $('#card-weather').removeClass(previousThemeClass).addClass(theme.bgClass);
+                        previousThemeClass = theme.bgClass;
                         $('#weather-loading').addClass('hidden');
                         $('#weather-content').removeClass('hidden');
                     } catch (error) {
                         console.error('氣象資料讀取錯誤:', error);
-                        showWeatherError();
+                        showWeatherError('氣象資料格式異常，請稍後再試');
                     }
                 },
                 error: function (xhr, status, error) {
+                    if (currentRequestId !== requestId) return;
                     console.error('氣象資料讀取錯誤:', error);
-                    showWeatherError();
+                    showWeatherError('氣象 API 連線異常，請稍後再試');
                 }
             });
         }
@@ -563,6 +605,9 @@
                 return;
             }
             loadTemperatureCard($, '#current-weather-temperature-card', function () {
+                if (districtSelector) {
+                    $(districtSelector).on('change', fetchWeatherData);
+                }
                 fetchWeatherData();
             });
         });
@@ -1645,7 +1690,7 @@
             backgroundImages: HEADER_BG_IMAGES
         });
 
-        initCurrentWeatherBoard($, '#weather-current-weather-board');
+        initCurrentWeatherBoard($, '#weather-current-weather-board', '#current-weather-district');
 
         // 👇 請改成你自己的 Cloudflare Worker 網址（不要在結尾加斜線 /）
         const WORKER_URL = 'https://weather-kao.jhliao0408.workers.dev';
@@ -1653,6 +1698,7 @@
         // 高雄市常用預設行政區（讀取全部資料後會自動以 API 回傳清單更新）
         const DEFAULT_DISTRICT = '前鎮區';
         const contentArea = document.getElementById('contentArea');
+        const currentWeatherDistrict = document.getElementById('current-weather-district');
 
         let allLocations = [];
         let updateTimeText = '更新中...';
@@ -1854,9 +1900,19 @@
                     throw new Error('回傳的 Location 陣列為空，請確認 Worker 設定。');
                 }
 
-                allLocations = data;
+                allLocations = data.filter(loc => loc && typeof loc.LocationName === 'string' && loc.LocationName.trim());
+                if (allLocations.length === 0) {
+                    throw new Error('回傳的行政區清單為空。');
+                }
 
                 const matched = allLocations.find(loc => loc.LocationName === DEFAULT_DISTRICT) || allLocations[0];
+                const districtNames = [...new Set(allLocations.map(loc => loc.LocationName))];
+                currentWeatherDistrict.replaceChildren(...districtNames.map(name => new Option(name, name)));
+                currentWeatherDistrict.value = matched.LocationName;
+                currentWeatherDistrict.disabled = false;
+                if (matched.LocationName !== DEFAULT_DISTRICT) {
+                    currentWeatherDistrict.dispatchEvent(new Event('change'));
+                }
 
                 // 顯示更新時間
                 const now = new Date();
@@ -1866,6 +1922,9 @@
 
                 renderDistrict(matched);
             } catch (err) {
+                console.error('行政區及天氣預報資料讀取錯誤:', err);
+                currentWeatherDistrict.replaceChildren(new Option('行政區清單載入失敗', ''));
+                currentWeatherDistrict.disabled = true;
                 updateTimeText = '連線失敗';
                 contentArea.innerHTML = `
           <div class="status-box error-box">
@@ -2332,6 +2391,7 @@
             badgeAddClass: 'bg-yellow-500',
             backgroundImages: HEADER_BG_IMAGES
         });
+        initTrainBoard($, '#location-train-board-container');
     }
 
     function initLibraryPage($) {

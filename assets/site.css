@@ -423,6 +423,7 @@ body {
     grid-template-columns: minmax(76px, 0.55fr) repeat(2, minmax(0, 1fr));
     gap: 12px;
     align-items: center;
+    text-align: center;
     padding: 12px 4px;
     border-bottom: 1px solid var(--border);
     font-size: 0.9rem;
@@ -432,12 +433,7 @@ body {
     color: var(--text-muted);
     font-size: 0.8rem;
     font-weight: 700;
-    text-align: center;
     padding-top: 0;
-}
-
-.page-weather-kao .forecast-header> :first-child {
-    text-align: left;
 }
 
 .page-weather-kao .forecast-row:last-child {
@@ -455,6 +451,7 @@ body {
 .page-weather-kao .forecast-weather {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     font-weight: 600;
 }
@@ -467,6 +464,7 @@ body {
 .page-weather-kao .forecast-details {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 2px 8px;
     margin-top: 4px;
     font-size: 0.75rem;

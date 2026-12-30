@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://www.implus.tw/images/navLogo.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="assets/site.min.css?v=202612291022">
+    <link rel="stylesheet" href="assets/site.min.css?v=202612300956">
 </head>
 
 <body class="bg-slate-50 min-h-screen pb-12 page-weather-kao">
@@ -26,6 +26,12 @@
     <header id="app-header" class="relative bg-slate-900 text-white shadow-xl mb-8 overflow-hidden no-print"></header>
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-4 flex flex-wrap items-center gap-3">
+            <label for="current-weather-district" class="font-semibold text-slate-700">即時氣象行政區</label>
+            <select id="current-weather-district" disabled class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-slate-700 shadow-sm">
+                <option value="">行政區清單載入中...</option>
+            </select>
+        </div>
         <div id="weather-current-weather-board">
             <div class="py-8 text-center text-slate-500" role="status">氣象看板載入中...</div>
         </div>
@@ -35,7 +41,7 @@
                 <i class="fa-solid fa-cloud-sun text-emerald-600"></i>
                 <span>高雄市一週天氣預報</span>
             </h1>
-            <p class="mt-2 text-sm text-slate-500 md:text-base">查看前鎮即時氣象及各行政區未來一週預報。</p>
+            <p class="mt-2 text-sm text-slate-500 md:text-base">查看各行政區即時氣象及未來一週預報。</p>
         </section>
 
         <div class="app-container">
@@ -50,7 +56,7 @@
     <footer id="app-footer" class="text-center text-slate-400 text-sm mt-12 mb-6 no-print"></footer>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="assets/site.min.js?v=202612300815"></script>
+    <script src="assets/site.min.js?v=202612300954"></script>
 </body>
 
 </html>
