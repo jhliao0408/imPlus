@@ -2072,6 +2072,204 @@
             badgeAddClass: 'bg-yellow-500',
             backgroundImages: HEADER_BG_IMAGES
         });
+
+        const API_URL = 'https://cctv-kao.jhliao0408.workers.dev/';
+        let allData = [];
+        let currentCounty = 'ALL';
+
+        const filterTabs = document.getElementById('filterTabs');
+        const contentArea = document.getElementById('contentArea');
+        const countText = document.getElementById('countText');
+        const updateTimeText = document.getElementById('updateTimeText');
+
+        function updateTabCounts() {
+            const counts = {
+                ALL: allData.length,
+                '64000': 0,
+                '10013': 0,
+                '67000': 0,
+                '10014': 0
+            };
+
+            allData.forEach(function (item) {
+                if (Object.prototype.hasOwnProperty.call(counts, item.CountyCode)) {
+                    counts[item.CountyCode] += 1;
+                }
+            });
+
+            filterTabs.querySelectorAll('.tab-btn').forEach(function (button) {
+                const code = button.dataset.code;
+                const countElement = button.querySelector('.tab-count');
+                if (countElement && Object.prototype.hasOwnProperty.call(counts, code)) {
+                    countElement.textContent = counts[code];
+                }
+            });
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP 錯誤 (${response.status})`);
+                }
+                allData = await response.json();
+
+                if (!Array.isArray(allData)) {
+                    throw new Error('回傳資料格式非陣列');
+                }
+
+                const firstTime = allData.find(function (item) { return item.UpdateTime; })?.UpdateTime;
+                if (firstTime) {
+                    updateTimeText.textContent = `資料更新：${firstTime}`;
+                }
+
+                updateTabCounts();
+                renderCards();
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                contentArea.innerHTML = `
+                    <div class="error-msg">
+                        <strong>無法載入即時影像資料</strong><br />
+                        ${escapeHtml(message)}<br />
+                        <small>請確認程式碼中的 API_URL 是否正確且 Worker 已正常部署。</small>
+                    </div>
+                `;
+                countText.textContent = '載入失敗';
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getYouTubeId(url) {
+            if (!url) return '';
+            const match = String(url).match(
+                /(?:youtube\.com\/(?:embed\/|watch\?v=|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+            );
+            return match ? match[1] : '';
+        }
+
+        function renderCards() {
+            const filtered = allData.filter(function (item) {
+                return currentCounty === 'ALL' || item.CountyCode === currentCounty;
+            });
+
+            countText.textContent = `共顯示 ${filtered.length} 處即時影像`;
+
+            if (filtered.length === 0) {
+                contentArea.innerHTML = '<div class="state-msg">目前沒有此縣市的即時影像。</div>';
+                return;
+            }
+
+            const cardsHtml = filtered.map(function (item) {
+                const title = escapeHtml(item.Location || '未命名景點');
+                const countyName = escapeHtml(item.CountyName || '');
+                const countyCode = escapeHtml(item.CountyCode || '');
+                const description = escapeHtml(item.Description || '暫無景點介紹');
+                const viewType = item.ViewType
+                    ? `<span class="badge badge-type">${escapeHtml(item.ViewType)}</span>`
+                    : '';
+
+                const videoId = getYouTubeId(item.IFrameURL) || getYouTubeId(item.LiveURL);
+                const embedSrc = item.IFrameURL
+                    ? item.IFrameURL
+                    : videoId
+                        ? `https://www.youtube.com/embed/${videoId}`
+                        : '';
+
+                let videoHtml = '<div class="video-fallback">無嵌入影像連結</div>';
+                if (videoId && embedSrc) {
+                    const thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+                    videoHtml = `
+                        <button
+                            type="button"
+                            class="yt-facade"
+                            data-embed-src="${escapeHtml(embedSrc)}"
+                            data-title="${title}"
+                            aria-label="播放 ${title} 即時影像"
+                        >
+                            <img src="${thumbnailUrl}" alt="${title} 縮圖" loading="lazy" />
+                            <span class="play-btn" aria-hidden="true"></span>
+                        </button>
+                    `;
+                } else if (embedSrc) {
+                    videoHtml = `
+                        <iframe
+                            src="${escapeHtml(embedSrc)}"
+                            title="${title}"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen
+                        ></iframe>
+                    `;
+                }
+
+                const liveLink = item.LiveURL
+                    ? `<a class="live-link" href="${escapeHtml(item.LiveURL)}" target="_blank" rel="noopener noreferrer">前往 YouTube 觀看 ↗</a>`
+                    : '';
+                const statusText = escapeHtml(item.Status || '狀態未知');
+
+                return `
+                    <article class="cctv-card">
+                        <div class="video-wrapper">${videoHtml}</div>
+                        <div class="cctv-card-body">
+                            <div class="cctv-card-header">
+                                <h2 class="cctv-card-title">${title}</h2>
+                                <div class="badges">
+                                    <span class="badge badge-${countyCode}">${countyName}</span>
+                                    ${viewType}
+                                </div>
+                            </div>
+                            <p class="cctv-card-desc" title="${description}">${description}</p>
+                            <div class="cctv-card-footer">
+                                <span>狀態：${statusText}</span>
+                                ${liveLink}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            contentArea.innerHTML = `<div class="cctv-grid">${cardsHtml}</div>`;
+        }
+
+        contentArea.addEventListener('click', function (event) {
+            const facade = event.target.closest('.yt-facade');
+            if (!facade) return;
+
+            const rawSrc = facade.dataset.embedSrc;
+            const title = facade.dataset.title || '即時影像';
+            const separator = rawSrc.includes('?') ? '&' : '?';
+
+            const iframe = document.createElement('iframe');
+            iframe.src = `${rawSrc}${separator}autoplay=1&rel=0`;
+            iframe.title = title;
+            iframe.allow =
+                'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            iframe.allowFullscreen = true;
+
+            facade.replaceWith(iframe);
+        });
+
+        filterTabs.addEventListener('click', function (event) {
+            const button = event.target.closest('.tab-btn');
+            if (!button) return;
+
+            filterTabs.querySelectorAll('.tab-btn').forEach(function (tab) {
+                tab.classList.remove('active');
+            });
+            button.classList.add('active');
+
+            currentCounty = button.dataset.code;
+            renderCards();
+        });
+
+        loadData();
     }
 
     function initWeatherKaoPage($) {
