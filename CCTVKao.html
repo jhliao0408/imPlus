@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>南台灣景點即時影像 - 智慧行動生活+</title>
+  <meta name="description" content="查看高雄、屏東、臺南與臺東的景點即時影像。">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://www.implus.tw/CCTVKao.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="智慧行動生活+">
+  <meta property="og:title" content="南台灣景點即時影像 - 智慧行動生活+">
+  <meta property="og:description" content="查看高雄、屏東、臺南與臺東的景點即時影像。">
+  <meta property="og:url" content="https://www.implus.tw/CCTVKao.html">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.min.css?v=202612071133">
+  <style>
+    .page-cctv-kao {
+      --cctv-primary: #059669;
+      --cctv-primary-hover: #047857;
+      --cctv-border: #e2e8f0;
+      --cctv-muted: #64748b;
+      --badge-kh: #0284c7;
+      --badge-pt: #059669;
+      --badge-tn: #d97706;
+      --badge-tt: #7c3aed;
+      background-color: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    .page-cctv-kao .cctv-hero {
+      border: 1px solid #d1fae5;
+      border-radius: 1.5rem;
+      background: linear-gradient(120deg, #ecfdf5 0%, #ffffff 72%);
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .page-cctv-kao .cctv-hero h1 {
+      color: #1e293b;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .page-cctv-kao .cctv-hero p {
+      margin-top: 0.4rem;
+      color: var(--cctv-muted);
+      font-size: 0.95rem;
+    }
+
+    .page-cctv-kao .cctv-controls {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1rem;
+      background: #fff;
+      padding: 1rem;
+      border-radius: 1.25rem;
+      border: 1px solid #f1f5f9;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .page-cctv-kao .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .page-cctv-kao .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 1.05rem;
+      border: 1px solid var(--cctv-border);
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .page-cctv-kao .tab-btn:hover {
+      border-color: #6ee7b7;
+      color: var(--cctv-primary-hover);
+      background: #f0fdf4;
+    }
+
+    .page-cctv-kao .tab-btn.active {
+      background: var(--cctv-primary);
+      border-color: var(--cctv-primary);
+      color: #fff;
+    }
+
+    .page-cctv-kao .tab-count {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.05rem 0.48rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      transition: all 0.2s ease;
+      line-height: 1.4;
+    }
+
+    .page-cctv-kao .tab-btn:hover .tab-count {
+      background: #d1fae5;
+      color: var(--cctv-primary-hover);
+    }
+
+    .page-cctv-kao .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .page-cctv-kao .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--cctv-muted);
+      margin-bottom: 1rem;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .page-cctv-kao .cctv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .page-cctv-kao .cctv-card {
+      background: #fff;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 1px solid #f1f5f9;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .page-cctv-kao .cctv-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.16), 0 4px 8px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    .page-cctv-kao .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 */
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    .page-cctv-kao .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .page-cctv-kao .yt-facade {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      padding: 0;
+      background: #0f172a;
+      cursor: pointer;
+      display: block;
+    }
+
+    .page-cctv-kao .yt-facade img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+      transition: transform 0.3s ease, opacity 0.25s ease;
+    }
+
+    .page-cctv-kao .yt-facade:hover img {
+      transform: scale(1.03);
+      opacity: 1;
+    }
+
+    .page-cctv-kao .play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 44px;
+      background-color: rgba(255, 0, 0, 0.9);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .page-cctv-kao .yt-facade:hover .play-btn {
+      background-color: #ff0000;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .page-cctv-kao .play-btn::after {
+      content: "";
+      border-style: solid;
+      border-width: 9px 0 9px 16px;
+      border-color: transparent transparent transparent #fff;
+      margin-left: 3px;
+    }
+
+    .page-cctv-kao .video-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .page-cctv-kao .cctv-card-body {
+      padding: 1rem 1.15rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .page-cctv-kao .cctv-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-cctv-kao .cctv-card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .page-cctv-kao .badges {
+      display: flex;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .page-cctv-kao .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .page-cctv-kao .badge-64000 { background-color: var(--badge-kh); }
+    .page-cctv-kao .badge-10013 { background-color: var(--badge-pt); }
+    .page-cctv-kao .badge-67000 { background-color: var(--badge-tn); }
+    .page-cctv-kao .badge-10014 { background-color: var(--badge-tt); }
+
+    .page-cctv-kao .badge-type {
+      background-color: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+
+    .page-cctv-kao .cctv-card-desc {
+      font-size: 0.88rem;
+      color: var(--cctv-muted);
+      margin-bottom: 0.9rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .page-cctv-kao .cctv-card-footer {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--cctv-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--cctv-muted);
+    }
+
+    .page-cctv-kao .live-link {
+      color: var(--cctv-primary-hover);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .page-cctv-kao .live-link:hover {
+      color: #065f46;
+      text-decoration: underline;
+    }
+
+    .page-cctv-kao .state-msg {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--cctv-muted);
+      font-size: 1rem;
+    }
+
+    .page-cctv-kao .error-msg {
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .page-cctv-kao .cctv-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-cctv-kao .status-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-12 page-cctv-kao">
+  <header id="app-header" class="relative bg-slate-900 text-white shadow-xl mb-8 overflow-hidden no-print"></header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+    <section class="cctv-hero mb-6">
+      <div class="flex items-start gap-4">
+        <span class="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-xl text-emerald-700">
+          <i class="fa-solid fa-video" aria-hidden="true"></i>
+        </span>
+        <div>
+          <h1>南台灣景點即時影像</h1>
+          <p>串接 TDX 即時影像資料，查看高雄・屏東・臺南・臺東景點現場畫面。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cctv-controls" aria-label="依縣市篩選即時影像">
+      <div class="filter-tabs" id="filterTabs">
+        <button class="tab-btn active" data-code="ALL">全部 <span class="tab-count">-</span></button>
+        <button class="tab-btn" data-code="64000">高雄市 <span class="tab-count">-</span></button>
+        <button class="tab-btn" data-code="10013">屏東縣 <span class="tab-count">-</span></button>
+        <button class="tab-btn" data-code="67000">臺南市 <span class="tab-count">-</span></button>
+        <button class="tab-btn" data-code="10014">臺東縣 <span class="tab-count">-</span></button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="countText" role="status" aria-live="polite">載入中...</span>
+      <span id="updateTimeText"></span>
+    </div>
+
+    <div id="contentArea">
+      <div class="state-msg">正在取得即時影像資料，請稍候...</div>
+    </div>
+  </main>
+
+  <script>
+    // 請替換為你實際部署的 Cloudflare Worker 網址
+    const API_URL = "https://cctv-kao.jhliao0408.workers.dev/";
+
+    let allData = [];
+    let currentCounty = "ALL";
+
+    const filterTabs = document.getElementById("filterTabs");
+    const contentArea = document.getElementById("contentArea");
+    const countText = document.getElementById("countText");
+    const updateTimeText = document.getElementById("updateTimeText");
+
+    // 計算並更新各縣市按鈕上的即時影像數量
+    function updateTabCounts() {
+      const counts = {
+        ALL: allData.length,
+        "64000": 0,
+        "10013": 0,
+        "67000": 0,
+        "10014": 0,
+      };
+
+      allData.forEach((item) => {
+        if (Object.prototype.hasOwnProperty.call(counts, item.CountyCode)) {
+          counts[item.CountyCode] += 1;
+        }
+      });
+
+      filterTabs.querySelectorAll(".tab-btn").forEach((btn) => {
+        const code = btn.dataset.code;
+        const countEl = btn.querySelector(".tab-count");
+        if (countEl && Object.prototype.hasOwnProperty.call(counts, code)) {
+          countEl.textContent = counts[code];
+        }
+      });
+    }
+
+    // 取得資料
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) {
+          throw new Error(`HTTP 錯誤 (${res.status})`);
+        }
+        allData = await res.json();
+
+        if (!Array.isArray(allData)) {
+          throw new Error("回傳資料格式非陣列");
+        }
+
+        const firstTime = allData.find((d) => d.UpdateTime)?.UpdateTime;
+        if (firstTime) {
+          updateTimeText.textContent = `資料更新：${firstTime}`;
+        }
+
+        updateTabCounts();
+        renderCards();
+      } catch (err) {
+        contentArea.innerHTML = `
+          <div class="error-msg">
+            <strong>無法載入即時影像資料</strong><br />
+            ${escapeHtml(err.message)}<br />
+            <small>請確認程式碼中的 API_URL 是否正確且 Worker 已正常部署。</small>
+          </div>
+        `;
+        countText.textContent = "載入失敗";
+      }
+    }
+
+    // 防止 XSS 的簡易轉義
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 從 IFrameURL 或 LiveURL 擷取 YouTube 11 碼影片 ID
+    function getYouTubeId(url) {
+      if (!url) return "";
+      const match = String(url).match(
+        /(?:youtube\.com\/(?:embed\/|watch\?v=|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+      );
+      return match ? match[1] : "";
+    }
+
+    // 渲染卡片
+    function renderCards() {
+      const filtered = allData.filter(
+        (item) => currentCounty === "ALL" || item.CountyCode === currentCounty
+      );
+
+      countText.textContent = `共顯示 ${filtered.length} 處即時影像`;
+
+      if (filtered.length === 0) {
+        contentArea.innerHTML = `<div class="state-msg">目前沒有此縣市的即時影像。</div>`;
+        return;
+      }
+
+      const cardsHtml = filtered
+        .map((item) => {
+          const title = escapeHtml(item.Location || "未命名景點");
+          const countyName = escapeHtml(item.CountyName || "");
+          const countyCode = escapeHtml(item.CountyCode || "");
+          const desc = escapeHtml(item.Description || "暫無景點介紹");
+          const viewType = item.ViewType
+            ? `<span class="badge badge-type">${escapeHtml(item.ViewType)}</span>`
+            : "";
+
+          const videoId =
+            getYouTubeId(item.IFrameURL) || getYouTubeId(item.LiveURL);
+          const embedSrc = item.IFrameURL
+            ? item.IFrameURL
+            : videoId
+            ? `https://www.youtube.com/embed/${videoId}`
+            : "";
+
+          let videoHtml = `<div class="video-fallback">無嵌入影像連結</div>`;
+          if (videoId && embedSrc) {
+            const thumbUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+            videoHtml = `
+              <button
+                type="button"
+                class="yt-facade"
+                data-embed-src="${escapeHtml(embedSrc)}"
+                data-title="${title}"
+                aria-label="播放 ${title} 即時影像"
+              >
+                <img src="${thumbUrl}" alt="${title} 縮圖" loading="lazy" />
+                <span class="play-btn" aria-hidden="true"></span>
+              </button>
+            `;
+          } else if (embedSrc) {
+            videoHtml = `
+              <iframe
+                src="${escapeHtml(embedSrc)}"
+                title="${title}"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            `;
+          }
+
+          const liveLink = item.LiveURL
+            ? `<a class="live-link" href="${escapeHtml(item.LiveURL)}" target="_blank" rel="noopener noreferrer">前往 YouTube 觀看 ↗</a>`
+            : "";
+
+          const statusText = escapeHtml(item.Status || "狀態未知");
+
+          return `
+            <article class="cctv-card">
+              <div class="video-wrapper">
+                ${videoHtml}
+              </div>
+              <div class="cctv-card-body">
+                <div class="cctv-card-header">
+                  <h2 class="cctv-card-title">${title}</h2>
+                  <div class="badges">
+                    <span class="badge badge-${countyCode}">${countyName}</span>
+                    ${viewType}
+                  </div>
+                </div>
+                <p class="cctv-card-desc" title="${desc}">${desc}</p>
+                <div class="cctv-card-footer">
+                  <span>狀態：${statusText}</span>
+                  ${liveLink}
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      contentArea.innerHTML = `<div class="cctv-grid">${cardsHtml}</div>`;
+    }
+
+    // 點擊縮圖後動態替換為 autoplay iframe（事件委派）
+    contentArea.addEventListener("click", (e) => {
+      const facade = e.target.closest(".yt-facade");
+      if (!facade) return;
+
+      const rawSrc = facade.dataset.embedSrc;
+      const title = facade.dataset.title || "即時影像";
+      const sep = rawSrc.includes("?") ? "&" : "?";
+
+      const iframe = document.createElement("iframe");
+      iframe.src = `${rawSrc}${sep}autoplay=1&rel=0`;
+      iframe.title = title;
+      iframe.allow =
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+
+      facade.replaceWith(iframe);
+    });
+
+    // 綁定縣市篩選按鈕
+    filterTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+
+      filterTabs
+        .querySelectorAll(".tab-btn")
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      currentCounty = btn.dataset.code;
+      renderCards();
+    });
+
+    // 初始化載入
+    loadData();
+  </script>
+  <footer id="app-footer" class="text-center text-slate-400 text-sm mt-12 mb-6 no-print"></footer>
+  <script src="assets/site.js?v=202612310900"></script>
+</body>
+</html>

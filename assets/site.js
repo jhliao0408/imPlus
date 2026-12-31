@@ -2065,6 +2065,15 @@
         loadFromApi();
     }
 
+    function initCctvKaoPage($) {
+        loadSharedLayout($, {
+            badgeText: '南台灣景點即時影像',
+            badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
+            badgeAddClass: 'bg-yellow-500',
+            backgroundImages: HEADER_BG_IMAGES
+        });
+    }
+
     function initWeatherKaoPage($) {
         loadSharedLayout($, {
             badgeText: '高雄市一週天氣預報',
@@ -3291,6 +3300,7 @@
             'page-activity-kao': initActivityKaoPage,
             'page-hospital-kao': initHospitalKaoPage,
             'page-weather-kao': initWeatherKaoPage,
+            'page-cctv-kao': initCctvKaoPage,
             'page-mrt': initMRTPage,
             'page-library': initLibraryPage
         };
