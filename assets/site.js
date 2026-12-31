@@ -2159,7 +2159,7 @@
                 return currentCounty === 'ALL' || item.CountyCode === currentCounty;
             });
 
-            countText.textContent = `共顯示 ${filtered.length} 處即時影像`;
+            countText.textContent = `共 ${filtered.length} 處即時影像`;
 
             if (filtered.length === 0) {
                 contentArea.innerHTML = '<div class="state-msg">目前沒有此縣市的即時影像。</div>';
