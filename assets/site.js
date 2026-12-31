@@ -1,26 +1,26 @@
 (function () {
 
+    var MRT_LRT_API_URL = 'https://mrt-lrt-kao.jhliao0408.workers.dev/';
+
+    function buildTrainApiUrl(system, station) {
+        var url = new URL(MRT_LRT_API_URL);
+        if (system) url.searchParams.set('system', system);
+        if (station) url.searchParams.set('station', station);
+        return url.toString();
+    }
+
     var HEADER_BG_IMAGES = [
         "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
         "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
         "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80",
         "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=2000&q=80",
-        "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=2000&q=80"
+        "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=80",
+        "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=80"
     ];
-    var INDEX_BG_IMAGES = [
-        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
-        "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
-        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80",
-        "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=2000&q=80",
-        "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=2000&q=80"
-    ];
- 
-  /*   var INDEX_BG_IMAGES = [
-        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2000&q=80",
-        "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=2000&q=80",
-        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=2000&q=80"
-    ]; */
-
     var MONTH_META = {
         "115/09": { name: "115 年 09 月", days: 30, startWeekDay: 2 },
         "115/10": { name: "115 年 10 月", days: 31, startWeekDay: 4 },
@@ -301,9 +301,65 @@
         }
     }
 
+    function getTrainList(data) {
+        if (Array.isArray(data)) return data;
+        if (data && Array.isArray(data.trains)) return data.trains;
+        if (data && Array.isArray(data.data)) return data.data;
+        return [];
+    }
+
+    function getTrainDirection(train, fallback) {
+        return train.TripHeadSign || train.descr || train.direction || fallback || '方向未提供';
+    }
+
+    function getTrainEstimate(train) {
+        if (train.EstimateTime !== undefined) return train.EstimateTime;
+        if (train.arrival !== undefined) return train.arrival;
+        return undefined;
+    }
+
+    function getArrivalPresentation(train, options) {
+        options = options || {};
+        var estimate = getTrainEstimate(train);
+        var serviceStatus = train.ServiceStatus;
+        var serviceStopped = serviceStatus !== undefined && serviceStatus !== null &&
+            Number(serviceStatus) !== 0;
+        var estimateIsNumber = typeof estimate === 'number' && Number.isFinite(estimate);
+
+        if (serviceStopped || (estimateIsNumber && estimate < 0)) {
+            return {
+                text: options.noEstimateText || '目前無班次',
+                className: 'text-slate-600'
+            };
+        }
+        if (estimate === 0) {
+            return {
+                text: '🚄進站中',
+                className: 'text-green-700 font-extrabold animate-pulse motion-reduce:animate-none'
+            };
+        }
+        if (estimate === 1) {
+            return {
+                text: options.oneMinuteText || '小於 1 分鐘',
+                className: 'text-red-500 font-extrabold animate-pulse motion-reduce:animate-none'
+            };
+        }
+        if (estimateIsNumber) {
+            return {
+                text: estimate + ' 分鐘內',
+                className: 'text-amber-600 font-bold'
+            };
+        }
+
+        return {
+            text: estimate !== undefined && estimate !== '' ? estimate : (options.missingText || options.noEstimateText || '目前無班次'),
+            className: 'text-slate-600'
+        };
+    }
+
     function initTrainBoard($, containerSelector) {
-        var mrtApiUrl = 'https://mrt-lrt-kao.jhliao0408.workers.dev/';
-        var lrtApiUrl = 'https://mrt-lrt-kao.jhliao0408.workers.dev/?system=KLRT&station=C4';
+        var mrtApiUrl = MRT_LRT_API_URL;
+        var lrtApiUrl = buildTrainApiUrl('KLRT', 'C4');
         var refreshTimer = null;
 
         function getNowTime() {
@@ -314,24 +370,11 @@
             return hh + ':' + mm + ':' + ss;
         }
 
-        function createTrainRow(direction, time, isLrt) {
-            var timeColor = 'text-slate-800';
-            var formattedTime = '';
-            var estimateTime = time;
-
-            if (estimateTime === 0) {
-                timeColor = 'text-green-700 font-extrabold animate-pulse';
-                formattedTime = '🚄進站中';
-            } else if (estimateTime === 1) {
-                timeColor = 'text-red-500 font-extrabold animate-pulse';
-                formattedTime = '<1 分鐘';
-            } else if (!isNaN(estimateTime) && estimateTime !== '') {
-                timeColor = 'text-amber-600 font-bold';
-                formattedTime = estimateTime + ' 分鐘內';
-            } else {
-                timeColor = 'text-slate-600';
-                formattedTime = estimateTime;
-            }
+        function createTrainRow(direction, train, isLrt) {
+            var presentation = getArrivalPresentation(train, {
+                noEstimateText: '目前無班次',
+                missingText: '未有班次'
+            });
 
             return '' +
                 '<div class="flex-1 flex items-center justify-between bg-slate-50 border border-slate-100 rounded-lg p-2.5 transition-all hover:bg-slate-100/50">' +
@@ -339,7 +382,7 @@
                 '<i class="fa-solid fa-circle-arrow-right ' + (isLrt ? 'text-emerald-500' : 'text-red-500') + ' text-xs"></i>' +
                 direction +
                 '</span>' +
-                '<span class="text-sm font-semibold ' + timeColor + '">' + formattedTime + '</span>' +
+                '<span class="text-sm font-semibold ' + presentation.className + '">' + presentation.text + '</span>' +
                 '</div>';
         }
 
@@ -350,15 +393,14 @@
                 return;
             }
             var htmlContent = '';
-            var trains = Array.isArray(data) ? data : (data.trains || data.data || []);
+            var trains = getTrainList(data);
 
             if (trains.length === 0) {
                 htmlContent = '<div class="text-center py-4 text-xs text-slate-400 w-full">目前暫無列車進站資訊</div>';
             } else {
                 trains.forEach(function (train) {
-                    var direction = train.TripHeadSign || train.descr || train.direction || '未定義方向';
-                    var time = train.EstimateTime !== undefined ? train.EstimateTime : (train.arrival !== undefined ? train.arrival : '未有班次');
-                    htmlContent += createTrainRow(direction, time, isLrt);
+                    var direction = getTrainDirection(train, '未定義方向');
+                    htmlContent += createTrainRow(direction, train, isLrt);
                 });
             }
 
@@ -618,7 +660,7 @@
             badgeText: '智慧行動生活+',
             badgeRemoveClasses: 'bg-emerald-700 bg-slate-700',
             badgeAddClass: 'bg-orange-600',
-            backgroundImages: INDEX_BG_IMAGES
+            backgroundImages: HEADER_BG_IMAGES
         });
         initTrainBoard($, '#index-train-board-container');
 
@@ -1036,7 +1078,7 @@
             badgeText: '課程報名與詳細介紹',
             badgeRemoveClasses: 'bg-orange-600 bg-red-700 bg-slate-700',
             badgeAddClass: 'bg-emerald-600',
-            backgroundImages: INDEX_BG_IMAGES
+            backgroundImages: HEADER_BG_IMAGES
         });
     }
 
@@ -1134,10 +1176,9 @@
                 section.append(heading, result);
                 content.appendChild(section);
 
-                var url = new URL('https://mrt-lrt-kao.jhliao0408.workers.dev/');
-                url.searchParams.set('system', station[0].startsWith('C') ? 'KLRT' : 'KRTC');
-                url.searchParams.set('station', station[0]);
-                fetch(url.toString()).then(function (response) {
+                var system = station[0].startsWith('C') ? 'KLRT' : 'KRTC';
+                var url = buildTrainApiUrl(system, station[0]);
+                fetch(url).then(function (response) {
                     if (!response.ok) throw new Error('HTTP ' + response.status);
                     return response.json();
                 }).then(function (trains) {
@@ -1156,19 +1197,13 @@
                         var arrow = document.createElement('i');
                         arrow.className = 'fa-solid fa-circle-arrow-right text-xs ' + colors.arrow;
                         var directionText = document.createElement('span');
-                        directionText.textContent = train.TripHeadSign || '方向未提供';
+                        directionText.textContent = getTrainDirection(train);
                         direction.append(arrow, directionText);
                         var time = document.createElement('span');
                         time.className = 'font-semibold text-slate-600';
-                        var estimate = train.EstimateTime;
-                        if ((train.ServiceStatus !== undefined && train.ServiceStatus !== 0) ||
-                            typeof estimate !== 'number' || !Number.isFinite(estimate) || estimate < 0) {
-                            time.textContent = '暫無到站預估';
-                        } else {
-                            time.className = estimate === 0 ? 'font-extrabold text-green-700 animate-pulse motion-reduce:animate-none' :
-                                estimate === 1 ? 'font-extrabold text-red-500 animate-pulse motion-reduce:animate-none' : 'font-bold text-amber-600';
-                            time.textContent = estimate === 0 ? '進站中' : estimate === 1 ? '不到 1 分鐘' : estimate + ' 分鐘內';
-                        }
+                        var presentation = getArrivalPresentation(train);
+                        time.className = 'font-semibold ' + presentation.className;
+                        time.textContent = presentation.text;
                         row.append(direction, time);
                         result.appendChild(row);
                     });
