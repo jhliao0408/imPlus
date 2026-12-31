@@ -31,7 +31,7 @@
         "116/03": { name: "116 年 03 月", days: 31, startWeekDay: 1 }
     };
 
-    var PARTIAL_VERSION = '202612300820';
+    var PARTIAL_VERSION = '202612310900';
     var CURRENT_WEATHER_API_URL = 'https://weather-now.jhliao0408.workers.dev/';
 
     function withVersion(path) {
@@ -813,6 +813,124 @@
         initCurrentWeatherBoard($, '#index-current-weather-board');
         updateCurrentCourse();
         setInterval(updateCurrentCourse, 60000);
+    }
+
+    function calculateCourseStatistics(schedule, now) {
+        var plannedCourses = [
+            ['電腦網路概論', 24],
+            ['GPT輔助程式設計', 40],
+            ['商務軟體系統規劃與分析', 56],
+            ['網站伺服器管理實務', 24],
+            ['資料庫設計原則與方法', 32],
+            ['資料庫應用與開發實務', 72],
+            ['網頁前端程式設計與開發', 80],
+            ['伺服端程式設計與開發', 160],
+            ['行動裝置APP程式設計', 40],
+            ['行動裝置APP開發與製作', 144],
+            ['專題製作', 168],
+            ['其他', 60]
+        ];
+        var rows = plannedCourses.map(function (course) {
+            return { name: course[0], planned: course[1], scheduled: 0, completed: 0 };
+        });
+        var byName = Object.create(null);
+        rows.forEach(function (row) { byName[row.name] = row; });
+
+        if (!schedule || typeof schedule !== 'object' || Array.isArray(schedule) ||
+            !Number.isFinite(now)) {
+            throw new Error('課表資料格式錯誤');
+        }
+
+        Object.keys(schedule).forEach(function (dateKey) {
+            var dateParts = /^(\d{2,3})\/(\d{2})\/(\d{2})$/.exec(dateKey);
+            if (!dateParts || !Array.isArray(schedule[dateKey])) {
+                throw new Error('課表日期或內容格式錯誤：' + dateKey);
+            }
+            var year = Number(dateParts[1]) + 1911;
+            var month = Number(dateParts[2]);
+            var day = Number(dateParts[3]);
+            var date = new Date(Date.UTC(year, month - 1, day));
+            if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 ||
+                date.getUTCDate() !== day) {
+                throw new Error('課表日期無效：' + dateKey);
+            }
+
+            schedule[dateKey].forEach(function (course) {
+                var time = course && typeof course.time === 'string' &&
+                    /^(\d{2}):(\d{2})~(\d{2}):(\d{2})$/.exec(course.time);
+                if (!course || typeof course.name !== 'string' || !course.name.trim() || !time) {
+                    throw new Error('課程名稱或時間格式錯誤：' + dateKey);
+                }
+                var startHour = Number(time[1]);
+                var startMinute = Number(time[2]);
+                var endHour = Number(time[3]);
+                var endMinute = Number(time[4]);
+                var start = startHour * 60 + startMinute;
+                var end = endHour * 60 + endMinute;
+                if (startHour > 23 || endHour > 23 || startMinute > 59 || endMinute > 59 ||
+                    end - start !== 50) {
+                    throw new Error('課程時段須為 50 分鐘：' + dateKey + ' ' + course.time);
+                }
+                var row = byName[course.name.trim()] || byName['其他'];
+                row.scheduled++;
+                var endTime = date.getTime() + (end - 8 * 60) * 60000;
+                if (endTime <= now) row.completed++;
+            });
+        });
+        return rows;
+    }
+
+    function initCourseStatisticsPage($) {
+        loadSharedLayout($, {
+            badgeText: '課程統計資料',
+            badgeAddClass: 'bg-red-700',
+            backgroundImages: HEADER_BG_IMAGES
+        });
+
+        var tableBody = document.getElementById('course-statistics-body');
+        var status = document.getElementById('course-statistics-status');
+        if (!tableBody || !status) return;
+        var requestId = 0;
+
+        function loadStatistics() {
+            var currentId = ++requestId;
+            fetch('jsons/schedule.json', { cache: 'no-store' }).then(function (response) {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            }).then(function (schedule) {
+                if (currentId !== requestId) return;
+                var now = Date.now();
+                var rows = calculateCourseStatistics(schedule, now);
+                tableBody.replaceChildren();
+                rows.forEach(function (row) {
+                    var tr = document.createElement('tr');
+                    tr.className = 'border-b border-slate-100 last:border-0';
+                    [row.name, row.planned, row.scheduled, row.completed].forEach(function (value, index) {
+                        var cell = document.createElement(index === 0 ? 'th' : 'td');
+                        if (index === 0) cell.scope = 'row';
+                        cell.className = index === 0 ?
+                            'px-4 py-3 text-left font-semibold text-slate-800' :
+                            'px-4 py-3 text-center tabular-nums text-slate-700';
+                        cell.textContent = value;
+                        tr.appendChild(cell);
+                    });
+                    tableBody.appendChild(tr);
+                });
+                status.className = 'text-sm text-slate-500';
+                status.textContent = '統計時間：' + new Date(now).toLocaleString('zh-TW', {
+                    timeZone: 'Asia/Taipei', hour12: false
+                });
+            }).catch(function (error) {
+                if (currentId !== requestId) return;
+                console.error('課程統計資料載入失敗:', error);
+                tableBody.replaceChildren();
+                status.className = 'text-sm text-red-600';
+                status.textContent = '無法產生統計，請確認課表資料後重新整理。';
+            });
+        }
+
+        loadStatistics();
+        setInterval(loadStatistics, 60000);
     }
 
     function initCoursePage($) {
@@ -3125,6 +3243,7 @@
         var jqueryPageInitializers = {
             'page-index': initIndexPage,
             'page-course': initCoursePage,
+            'page-course-statistics': initCourseStatisticsPage,
             'page-course-detail': initCourseDetailPage,
             'page-month': initMonthPage,
             'page-location': initLocationPage,
