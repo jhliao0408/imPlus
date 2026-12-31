@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /tests/course-statistics.test.js
 
 Sitemap: https://www.implus.tw/sitemap.xml

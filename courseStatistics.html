@@ -14,7 +14,7 @@
     <meta property="og:title" content="課程統計資料 - 智慧行動生活+">
     <meta property="og:description" content="查看各課程的計劃、已排課及已執行時數。">
     <meta property="og:url" content="https://www.implus.tw/courseStatistics.html">
-    <meta property="og:image" content="https://www.implus.tw/images/navLogo.jpg">
+    <!-- <meta property="og:image" content="https://www.implus.tw/images/navLogo.jpg"> -->
     <meta name="twitter:card" content="summary_large_image">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" rel="stylesheet">
@@ -27,18 +27,38 @@
     <main class="max-w-5xl mx-auto px-4">
         <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6">
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">
-                <i class="fa-solid fa-chart-column text-emerald-600 mr-2"></i>課程統計資料
+                <i class="fa-solid fa-chart-column text-emerald-600 mr-2"></i>本期排課時數統計
             </h2>
-            <p class="mt-3 text-sm text-slate-600">每節 50 分鐘計為 1 小時；課程結束後計入已執行時數。未列入計劃的課程合併為「其他」。</p>
-            <p id="course-statistics-status" class="mt-2 text-sm text-slate-500" role="status" aria-live="polite">正在載入課表資料...</p>
-            <div class="overflow-x-auto mt-4">
-                <table class="w-full min-w-[560px] text-sm">
+            <p class="mt-3 text-sm text-slate-600">「其他」課程包括資訊與通訊科技、性別平等、勞工安全、AI素養、ESG淨零碳排、就業準備、各主題講座、署定共同課程等其他共同科目</p>
+            <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 sm:grid-cols-2">
+                <div class="flex gap-1">
+                    <dt class="font-semibold">課程時數：</dt>
+                    <dd>課程計劃時數</dd>
+                </div>
+                <div class="flex gap-1">
+                    <dt class="font-semibold">已排課時數：</dt>
+                    <dd>已排入課表時數</dd>
+                </div>
+                <div class="flex gap-1">
+                    <dt class="font-semibold">已執行時數：</dt>
+                    <dd>截至目前為止已上課時數</dd>
+                </div>
+                <div class="flex gap-1">
+                    <dt class="font-semibold">已執行比例：</dt>
+                    <dd>已執行時數 / 課程時數</dd>
+                </div>
+            </dl>
+            <p id="course-statistics-status" class="mt-2 text-right text-sm text-slate-500" role="status" aria-live="polite">正在載入課表資料...</p>
+            <p class="mt-3 text-right text-xs font-medium text-slate-500">單位：小時</p>
+            <div class="overflow-x-auto mt-1">
+                <table class="w-full min-w-[680px] text-sm">
                     <thead class="bg-slate-100 text-slate-700">
                         <tr>
                             <th scope="col" class="px-4 py-3 text-left">課程名稱</th>
                             <th scope="col" class="px-4 py-3 text-center">課程時數</th>
                             <th scope="col" class="px-4 py-3 text-center">已排課時數</th>
                             <th scope="col" class="px-4 py-3 text-center">已執行時數</th>
+                            <th scope="col" class="px-4 py-3 text-center">已執行比例</th>
                         </tr>
                     </thead>
                     <tbody id="course-statistics-body"></tbody>
@@ -48,7 +68,7 @@
     </main>
 
     <footer id="app-footer" class="text-center text-slate-400 text-sm mt-12 mb-6 no-print"></footer>
-    <script src="assets/site.min.js?v=202612310900"></script>
+    <script src="assets/site.min.js?v=202612310923"></script>
 </body>
 
 </html>

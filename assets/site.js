@@ -880,9 +880,64 @@
         return rows;
     }
 
+    function renderCourseStatisticsRows(tableBody, rows) {
+        var totals = rows.reduce(function (result, row) {
+            result.planned += row.planned;
+            result.scheduled += row.scheduled;
+            result.completed += row.completed;
+            return result;
+        }, { planned: 0, scheduled: 0, completed: 0 });
+
+        tableBody.replaceChildren();
+        rows.concat([{
+            name: '總計',
+            planned: totals.planned,
+            scheduled: totals.scheduled,
+            completed: totals.completed,
+            isTotal: true
+        }]).forEach(function (row) {
+            var tr = document.createElement('tr');
+            var ratio = row.completed / row.planned;
+            var ratioTextColor = '';
+            if (row.isTotal) {
+                tr.className = 'border-t-2 border-slate-200 bg-slate-100 font-bold';
+            } else {
+                tr.className = 'border-b border-slate-100 last:border-0 odd:bg-slate-50 hover:bg-sky-100 transition-colors';
+            }
+            if (row.name !== '其他') {
+                if (ratio >= 1) ratioTextColor = 'text-red-700';
+                else if (ratio >= 0.8) ratioTextColor = 'text-orange-700';
+                else if (ratio > 0.5) ratioTextColor = 'text-yellow-600';
+                else if (ratio > 0) ratioTextColor = 'text-green-700';
+            }
+
+            var values = [
+                row.name,
+                row.planned,
+                row.scheduled,
+                row.completed,
+                (ratio * 100).toFixed(2) + '%'
+            ];
+            values.forEach(function (value, index) {
+                var cell = document.createElement(index === 0 ? 'th' : 'td');
+                if (index === 0) cell.scope = 'row';
+                var textColor = index === 0 ? 'text-slate-800' :
+                    index === 2 ? 'text-blue-700' :
+                    index >= 3 ? (ratioTextColor || 'text-slate-700') : 'text-slate-700';
+                cell.className = index === 0 ?
+                    'px-4 py-3 text-left font-semibold ' + textColor :
+                    'px-4 py-3 text-center tabular-nums ' + textColor;
+                if (row.isTotal) cell.className += ' font-bold';
+                cell.textContent = value;
+                tr.appendChild(cell);
+            });
+            tableBody.appendChild(tr);
+        });
+    }
+
     function initCourseStatisticsPage($) {
         loadSharedLayout($, {
-            badgeText: '課程統計資料',
+            badgeText: '本期排課時數統計',
             badgeAddClass: 'bg-red-700',
             backgroundImages: HEADER_BG_IMAGES
         });
@@ -901,30 +956,16 @@
                 if (currentId !== requestId) return;
                 var now = Date.now();
                 var rows = calculateCourseStatistics(schedule, now);
-                tableBody.replaceChildren();
-                rows.forEach(function (row) {
-                    var tr = document.createElement('tr');
-                    tr.className = 'border-b border-slate-100 last:border-0';
-                    [row.name, row.planned, row.scheduled, row.completed].forEach(function (value, index) {
-                        var cell = document.createElement(index === 0 ? 'th' : 'td');
-                        if (index === 0) cell.scope = 'row';
-                        cell.className = index === 0 ?
-                            'px-4 py-3 text-left font-semibold text-slate-800' :
-                            'px-4 py-3 text-center tabular-nums text-slate-700';
-                        cell.textContent = value;
-                        tr.appendChild(cell);
-                    });
-                    tableBody.appendChild(tr);
-                });
-                status.className = 'text-sm text-slate-500';
-                status.textContent = '統計時間：' + new Date(now).toLocaleString('zh-TW', {
+                renderCourseStatisticsRows(tableBody, rows);
+                status.className = 'text-right text-sm text-slate-500';
+                status.textContent = '資料更新時間：' + new Date(now).toLocaleString('zh-TW', {
                     timeZone: 'Asia/Taipei', hour12: false
                 });
             }).catch(function (error) {
                 if (currentId !== requestId) return;
                 console.error('課程統計資料載入失敗:', error);
                 tableBody.replaceChildren();
-                status.className = 'text-sm text-red-600';
+                status.className = 'text-right text-sm text-red-600';
                 status.textContent = '無法產生統計，請確認課表資料後重新整理。';
             });
         }

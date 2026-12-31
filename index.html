@@ -91,7 +91,7 @@
                 </div>
 
                 <!-- 🔗 子卡片容器：在手機與大螢幕一律並排不堆疊 (grid-cols-2) -->
-                <div class="grid grid-cols-2 lg:grid-cols-1 gap-3.5">
+                <div class="grid grid-cols-2 gap-3.5">
                     <!-- 整月課表一覽 -->
                     <a href="month.html"
                         class="relative overflow-hidden weather-card-transition group bg-gradient-to-br from-slate-50 to-white hover:from-indigo-500 hover:to-violet-600 border border-indigo-100 hover:border-indigo-500/10 rounded-2xl p-4 flex items-center justify-start hover:shadow-lg hover:shadow-indigo-100 active:scale-95 h-[80px] md:h-[110px]">
@@ -124,6 +124,19 @@
                             class="absolute -right-4 -bottom-4 text-purple-200 group-hover:text-white/10 text-5xl md:text-7xl weather-card-transition z-0">
                             <i class="fa-solid fa-calendar-day"></i>
                         </div>
+                    </a>
+                    <a href="courseStatistics.html"
+                       class="relative overflow-hidden weather-card-transition group bg-gradient-to-br from-slate-50 to-white hover:from-indigo-500 hover:to-violet-600 border border-indigo-100 hover:border-indigo-500/10 rounded-2xl p-4 flex items-center justify-start hover:shadow-lg hover:shadow-indigo-100 active:scale-95 h-[80px] md:h-[110px]">
+                       <span
+                           class="flex items-center gap-2 md:gap-2.5 font-black text-slate-700 group-hover:text-white text-sm md:text-lg lg:text-xl tracking-tight z-10">
+                           <i
+                               class="fa-solid fa-chart-column text-indigo-500 group-hover:text-white text-base md:text-xl transition-colors"></i>
+                           <span>本期排課時數統計</span>
+                       </span>
+                       <div
+                           class="absolute -right-4 -bottom-4 text-purple-200 group-hover:text-white/10 text-5xl md:text-7xl weather-card-transition z-0">
+                           <i class="fa-solid fa-chart-column"></i>
+                       </div>
                     </a>
                 </div>
             </div>
